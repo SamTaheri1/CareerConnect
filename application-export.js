@@ -1,4 +1,5 @@
 const PDFDocument = require("pdfkit");
+const path = require("node:path");
 
 const statuses = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
 
@@ -200,7 +201,10 @@ function createApplicationPdf(report) {
       doc.page.margins.bottom = 0;
       line(left, doc.page.height - 46, left + width, doc.page.height - 46);
       label(`Generated ${new Date().toISOString().slice(0, 10)} (UTC)`, left, doc.page.height - 32, 8, false, muted);
-      label(`CareerConnect  |  ${page + 1} / ${pages.count}`, left, doc.page.height - 32, 8, false, muted,
+      const footer = `CareerConnect  |  ${page + 1} / ${pages.count}`;
+      const footerWidth = doc.font("Helvetica").fontSize(8).widthOfString(footer);
+      doc.image(path.join(__dirname, "assets/careerconnect-icon.png"), left + width - footerWidth - 34, doc.page.height - 42, { width: 28, height: 28 });
+      label(footer, left, doc.page.height - 32, 8, false, muted,
         { width, align: "right", lineBreak: false });
       doc.page.margins.bottom = bottom;
     }

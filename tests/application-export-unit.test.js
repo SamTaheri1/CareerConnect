@@ -88,7 +88,7 @@ test("PDF authorization stops before loading state", async () => {
 
 test("PDF stream and synchronous rendering failures reject rather than deliver partial files", async () => {
   class BrokenPDF extends PDFDocument { end() { queueMicrotask(() => this.emit("error", new Error("simulated PDF stream failure"))); } }
-  const scope = { require: () => BrokenPDF, module: { exports: {} }, Buffer, Intl, URLSearchParams };
+  const scope = { require: name => name === "pdfkit" ? BrokenPDF : require(name), __dirname: path.join(__dirname, ".."), module: { exports: {} }, Buffer, Intl, URLSearchParams };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../application-export.js"), "utf8"), scope);
   const report = applicationExportData({ jobs: [], applications: [] }, "one", filters({}));
   await assert.rejects(scope.module.exports.createApplicationPdf(report), /simulated PDF stream failure/);

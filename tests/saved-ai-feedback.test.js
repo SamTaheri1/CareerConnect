@@ -33,7 +33,12 @@ function fixture(storage = new Map(), request = async () => ({ advice: "## Next 
     user: () => account, uid: () => "feedback-id", icon: () => "", toast: text => messages.push(text),
     localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
     document: { createElement: element, querySelector: key => elements.get(key), querySelectorAll: () => elements.get("adviceButtons") || [], addEventListener() {} },
-    modal: { classList: { add() {} } }, openModal: html => { modal = html; },
+    modal: { open: false, classList: { add() {} } }, openModal: html => {
+      modal = html;
+      scope.modal.open = true;
+      if (html.includes('id="application-advice-dialog-result"')) elements.set("#application-advice-dialog-result", element());
+      else elements.delete("#application-advice-dialog-result");
+    },
     requestData: request,
   });
   vm.runInContext(
@@ -117,7 +122,7 @@ test("generated advice saves, reopens and unsaves with confirmation", async () =
   const adviceButton = { dataset: { id: "app" }, closest: () => card };
   f.elements.set("adviceButtons", [adviceButton]);
   await f.scope.click("application-advice", "app", adviceButton);
-  const save = output.children[0];
+  const save = f.elements.get("#application-advice-dialog-result").children[0];
   save.click();
   assert.match(f.elements.get("#saved-application-advice").innerHTML, /Developer/);
   await f.scope.click("open-saved-advice", "app");
@@ -222,7 +227,7 @@ for (const kind of ["resume", "advice"]) {
     leave();
     const during = mount();
     f.scope.restoreAiProgress();
-    assert.equal(during.button.disabled, true);
+    assert.equal(during.button.disabled, kind === "resume");
     assert.match(during.output.textContent, /switch pages/);
     leave();
     resolveRequest({ feedback: "## Skills\n- **SQL**", advice: "## Prepare\n- **SQL**", resumeName: "resume.pdf", targetRole: "Developer" });
@@ -230,15 +235,24 @@ for (const kind of ["resume", "advice"]) {
     const after = mount();
     f.scope.restoreAiProgress();
     assert.equal(after.button.disabled, false);
-    assert.match(after.output.innerHTML, /<strong>SQL<\/strong>/);
-    assert.ok(after.output.children.some(button => /Save/.test(button.textContent)));
+    let resultOutput = after.output;
+    if (kind === "advice") {
+      assert.equal(after.output.innerHTML, "");
+      assert.match(after.output.textContent, /Advice is ready/);
+      f.scope.openApplicationAdvice("app", "Developer");
+      f.scope.restoreAiProgress();
+      resultOutput = f.elements.get("#application-advice-dialog-result");
+    }
+    assert.match(resultOutput.innerHTML, /<strong>SQL<\/strong>/);
+    assert.ok(resultOutput.children.some(button => /Save/.test(button.textContent)));
     f.switchAccount("two");
     const other = mount();
     f.scope.restoreAiProgress();
     assert.equal(other.output.innerHTML, "");
     f.switchAccount("one");
     f.scope.restoreAiProgress();
-    assert.match(other.output.innerHTML, /<strong>SQL<\/strong>/);
+    if (kind === "resume") assert.match(other.output.innerHTML, /<strong>SQL<\/strong>/);
+    else assert.match(other.output.textContent, /Advice is ready/);
   });
 
   test(kind + " failure survives navigation and allows a new request", async () => {
@@ -276,4 +290,28 @@ test("resume feedback and next-step advice generate independently at the same ti
   resolvers[1]({ advice: "Advice ready" });
   await Promise.all([resume, advice]);
   assert.equal(f.messages.length, 2);
+});
+
+test("advice popup can close during generation and reopen without duplicate requests", async () => {
+  let resolve, calls = 0;
+  const f = fixture(new Map(), () => { calls++; return new Promise(done => { resolve = done; }); });
+  const cardOutput = f.element();
+  const button = { dataset: { id: "app" }, closest: () => ({ querySelector: selector => selector === "h3" ? { textContent: "Developer" } : cardOutput }) };
+  f.elements.set("adviceButtons", [button]);
+  const pending = f.scope.click("application-advice", "app", button);
+  assert.match(f.elements.get("#application-advice-dialog-result").innerHTML, /Preparing next-step advice/);
+  f.scope.modal.open = false;
+  resolve({ advice: "## Prepare\n- **Review** examples." });
+  await pending;
+  assert.equal(f.scope.modal.open, false);
+  assert.equal(cardOutput.innerHTML, "");
+  await f.scope.click("application-advice", "app", button);
+  assert.equal(calls, 1);
+  const output = f.elements.get("#application-advice-dialog-result");
+  assert.match(output.innerHTML, /<strong>Review<\/strong>/);
+  assert.ok(output.children.some(button => button.textContent === "Close" && button.dataset.action === "close-modal"));
+  const again = f.scope.click("regenerate-application-advice", "app", { disabled: false });
+  assert.equal(calls, 2);
+  resolve({ advice: "Fresh advice" });
+  await again;
 });

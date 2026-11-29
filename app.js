@@ -476,10 +476,11 @@ function header(route) {
         ["saved", "Saved jobs"],
         ["resume-feedback", "Resume feedback"],
       ];
+  const activeRoute = route === "job" ? "jobs" : ["new-job", "edit-job"].includes(route) ? "postings" : route;
   document.querySelector("#navigation").innerHTML = links
     .map(
       ([path, label]) =>
-        `<a href="#${path}" class="${route === path ? "active" : ""}" ${route === path ? 'aria-current="page"' : ""}>${label}</a>`,
+        `<a href="#${path}" class="${activeRoute === path ? "active" : ""}" ${activeRoute === path ? 'aria-current="page"' : ""}>${label}</a>`,
     )
     .join("");
   document.querySelector("#account-actions").innerHTML = person
@@ -836,19 +837,36 @@ function restoreAiProgress() {
     const state = aiRequests.get(aiRequestKey(accountId, "advice", id));
     if (!state) continue;
     const output = button.closest(".application").querySelector("[data-application-advice]");
-    button.disabled = state.pending;
+    button.disabled = false;
     output.setAttribute("aria-busy", String(state.pending));
     if (state.pending) output.textContent = "Preparing next-step advice… You can switch pages while it finishes.";
     else if (state.error) output.textContent = state.error;
-    else if (state.result) showApplicationAdvice(output, state.result.advice, id, state.result.context?.title || state.title, accountId, state.result.context);
+    else if (state.result) output.textContent = "Advice is ready. Open next-step advice to view it.";
   }
+  const adviceOutput = document.querySelector("#application-advice-dialog-result");
+  if (modal.open && adviceOutput?.dataset.accountId === accountId) {
+    const id = adviceOutput.dataset.applicationId;
+    const state = aiRequests.get(aiRequestKey(accountId, "advice", id));
+    if (!state) return;
+    adviceOutput.setAttribute("aria-busy", String(state.pending));
+    if (state.result) showApplicationAdvice(adviceOutput, state.result.advice, id, state.result.context?.title || state.title, accountId, state.result.context);
+    else adviceOutput.innerHTML = `<p role="status">${e(state.error || "Preparing next-step advice. You can close this popup while it finishes.")}</p><div class="form-actions">${state.error ? `<button type="button" class="btn btn-primary" data-action="regenerate-application-advice" data-id="${e(id)}">Try again</button>` : ""}<button type="button" class="btn btn-secondary" data-action="close-modal">Close</button></div>`;
+  }
+}
+
+function openApplicationAdvice(id, title) {
+  openModal(`<p class="eyebrow">Next-step advice</p><h2 id="modal-title">${e(title)}</h2><div id="application-advice-dialog-result" class="resume-feedback-result" aria-live="polite"></div>`);
+  modal.classList.add("saved-advice-modal");
+  const output = document.querySelector("#application-advice-dialog-result");
+  output.dataset.applicationId = id;
+  output.dataset.accountId = user().id;
 }
 
 function showApplicationAdvice(output, advice, id, title, accountId, context) {
   output.innerHTML = `<p class="muted">AI suggestions${context?.status ? ` for ${e(context.status)}` : ""}. Review before using. Generate again if the job or status changes.</p>` + formatApplicationAdvice(advice);
   const save = document.createElement("button");
   save.type = "button";
-  save.className = "btn btn-secondary";
+  save.className = "btn btn-secondary advice-result-action";
   save.dataset.adviceSave = "";
   const saved = readSavedAdvice(savedApplicationAdviceKey()).some(entry => entry.applicationId === id && entry.advice === advice && entry.context?.generatedAt === context?.generatedAt);
   save.dataset.saved = String(saved);
@@ -870,7 +888,18 @@ function showApplicationAdvice(output, advice, id, title, accountId, context) {
       toast("Could not save advice in this browser.");
     }
   });
-  output.append(save);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "btn btn-secondary advice-result-action";
+  close.dataset.action = "close-modal";
+  close.textContent = "Close";
+  const regenerate = document.createElement("button");
+  regenerate.type = "button";
+  regenerate.className = "btn btn-secondary advice-result-action";
+  regenerate.dataset.action = "regenerate-application-advice";
+  regenerate.dataset.id = id;
+  regenerate.textContent = "Generate again";
+  output.append(save, regenerate, close);
 }
 
 function renderSavedResumeFeedback() {
@@ -1046,7 +1075,7 @@ function renderApplications() {
     <label>From<input type="date" name="start" value="${e(applicationDateRange.start)}"></label>
     <label>To<input type="date" name="end" value="${e(applicationDateRange.end)}"></label>
     <button class="btn btn-primary" type="submit">Apply dates</button>
-    <button class="btn btn-secondary" type="button" data-action="clear-application-dates">All dates</button>
+    <button class="btn btn-secondary" type="button" data-action="clear-application-dates">Clear filters</button>
     <p class="error" role="alert"></p>
   </form>`;
   const all = summary.applications;
@@ -1242,22 +1271,20 @@ function clearResumePreview() {
 }
 modal.addEventListener("click", (event) => {
   if (event.target !== modal) return;
-  const dismissOnBackdrop = modal.classList.contains("saved-advice-modal") ||
-    modal.classList.contains("submitted-application-modal");
-  if (!dismissOnBackdrop) return;
   const bounds = modal.getBoundingClientRect();
   if (event.clientX < bounds.left || event.clientX > bounds.right ||
       event.clientY < bounds.top || event.clientY > bounds.bottom) modal.close();
 });
 modal.addEventListener("close", () => {
-  modal.classList.remove("saved-advice-modal", "submitted-application-modal");
+  // Keep the dialog's size and colours stable throughout its closing transition.
   // A queued close event must not clear a newly opened dialog.
   if (!modal.open) clearResumePreview();
 });
 function openModal(content) {
+  modal.classList.remove("saved-advice-modal", "submitted-application-modal");
   clearResumePreview();
   document.querySelector("#modal-content").innerHTML =
-    '<button class="modal-close" data-action="close-modal" aria-label="Close dialog">×</button>' +
+    '<button type="button" class="modal-close" data-action="close-modal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' +
     content;
   modal.showModal();
 }
@@ -1786,9 +1813,15 @@ document.addEventListener("click", async (event) => {
     modal.classList.add("saved-advice-modal");
     return;
   }
-  if (action === "application-advice") {
+  if (action === "application-advice" || action === "regenerate-application-advice") {
     if (user()?.role !== "seeker" || button.disabled) return;
-    const title = button.closest(".application").querySelector("h3").textContent;
+    const state = aiRequests.get(aiRequestKey(user().id, "advice", id));
+    const title = action === "application-advice" ? button.closest(".application").querySelector("h3").textContent : state?.title || "Application";
+    openApplicationAdvice(id, title);
+    if (state && (state.pending || (action === "application-advice" && !state.error))) {
+      restoreAiProgress();
+      return;
+    }
     await generateAiResult("advice", id, { applicationId: id }, title);
     return;
   }

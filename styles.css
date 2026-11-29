@@ -447,8 +447,8 @@ nav a.active:after {
   padding: 22px;
   margin-bottom: 15px;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease);
 }
 .job-card:hover {
   border-color: #9cb59e;
@@ -674,7 +674,11 @@ nav a.active:after {
   width: 32px;
   height: 32px;
   color: #78947d;
-  margin-bottom: 14px;
+  margin: 0 auto 14px;
+}
+.advice-result-action {
+  margin-top: 24px;
+  margin-right: 10px;
 }
 .page-title {
   display: flex;
@@ -1047,7 +1051,9 @@ footer span:last-child {
 }
 dialog {
   border: 0;
-  border-radius: 14px;
+  border-radius: 16px;
+  /* Clip native scrollbars too, so every corner stays rounded. */
+  clip-path: inset(0 round 16px);
   padding: 30px;
   max-width: 550px;
   width: calc(100% - 32px);
@@ -1072,6 +1078,8 @@ dialog.resume-preview-modal {
 }
 dialog::backdrop {
   background: #14271d70;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 dialog h2 {
   padding-right: 25px;
@@ -1100,7 +1108,7 @@ dialog h2 {
   box-shadow: 0 7px 30px #172c2630;
   opacity: 0;
   pointer-events: none;
-  transition: 0.2s;
+  transition: opacity var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease);
   z-index: 100;
   max-width: calc(100% - 30px);
   font-size: 14px;
@@ -1457,20 +1465,14 @@ dialog h2 {
   flex: 0 0 auto;
 }
 dialog.saved-advice-modal {
-  width: min(42rem, calc(100% - 2rem));
-  max-height: 85vh;
+  width: 60vw;
+  min-width: min(640px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: 88dvh;
   overflow-y: auto;
   background: #f6f9f7;
   border: 1px solid #b9d3c3;
   color: #16483d;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .page-enter {
-    animation: careerconnect-enter 280ms ease-in both;
-  }
-  dialog.saved-advice-modal[open] {
-    animation: careerconnect-enter 200ms ease-in both;
-  }
 }
 @keyframes careerconnect-enter {
   from { opacity: 0; transform: translateY(6px); }
@@ -1588,3 +1590,134 @@ dialog.saved-advice-modal {
   font-weight: 700;
 }
 .application-title-dot { margin-inline-start: 0.4rem; }
+
+/* Shared alignment, navigation and motion. */
+:root {
+  --motion-duration: 400ms;
+  --motion-ease: cubic-bezier(.22, .61, .36, 1);
+}
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scroll-padding-top: 110px;
+}
+body:has(dialog[open]) { overflow: hidden; }
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #ffffff;
+  box-shadow: 0 5px 16px #183e301a, 0 2px 5px #183e3010;
+}
+.header-inner { gap: clamp(12px, 2vw, 28px); }
+.brand { flex-shrink: 0; }
+.brand-logo {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  flex-shrink: 0;
+  margin: 0 -4px 0 -12px;
+}
+nav { gap: 6px; min-width: 0; }
+nav a {
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+}
+nav a:hover { background: #f1f6f0; color: var(--green); }
+nav a.active { background: #e5f0e4; color: var(--green); }
+nav a.active:after { display: none; }
+.btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  line-height: 22px;
+  vertical-align: middle;
+  gap: 8px;
+}
+.btn-primary, .btn-danger, .btn-text { border: 1px solid transparent; }
+.icon { display: block; flex: 0 0 19px; vertical-align: middle; }
+.btn .icon { margin: 0; }
+button, a, input, select, textarea {
+  transition: background-color var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select {
+  min-height: 44px;
+  line-height: 22px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.form-actions, .inline-actions, .chart-options { align-items: center; }
+.form-actions { flex-wrap: wrap; }
+.toolbar { flex-wrap: wrap; align-items: center; }
+.toolbar > h2, .toolbar > p { margin-bottom: 0; }
+.toolbar > select { width: 220px; }
+.application-date-controls > label { flex: 1 1 180px; max-width: 260px; }
+.application-date-controls > .btn { flex-shrink: 0; }
+.save-btn, .notification-bell { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.save-btn svg, .notification-bell svg { flex-shrink: 0; display: block; }
+dialog { overscroll-behavior: contain; padding: 32px; }
+#modal-content { position: relative; min-width: 0; }
+dialog h2 { padding-right: 36px; }
+.modal-close {
+  position: absolute;
+  top: -17px;
+  right: -17px;
+  float: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  line-height: 1;
+  color: var(--green);
+  border: 1px solid #dce6df;
+}
+.modal-close:hover { background: #e1eddf; }
+.modal-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+#status-form > label { margin-top: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter { animation: careerconnect-enter var(--motion-duration) var(--motion-ease) both; }
+  dialog, dialog.saved-advice-modal[open] {
+    animation: none;
+    opacity: 0;
+    transform: translateY(8px) scale(.985);
+    transition: opacity var(--motion-duration) var(--motion-ease),
+      transform var(--motion-duration) var(--motion-ease),
+      display var(--motion-duration) allow-discrete,
+      overlay var(--motion-duration) allow-discrete;
+  }
+  dialog[open], dialog.saved-advice-modal[open] { opacity: 1; transform: translateY(0) scale(1); }
+  dialog::backdrop {
+    background: #14271d70;
+    opacity: 0;
+    transition: opacity var(--motion-duration) var(--motion-ease),
+      display var(--motion-duration) allow-discrete, overlay var(--motion-duration) allow-discrete;
+  }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style {
+    dialog[open], dialog.saved-advice-modal[open] { opacity: 0; transform: translateY(8px) scale(.985); }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+}
+@media (max-width: 1050px) {
+  .header-inner { flex-wrap: wrap; padding-top: 8px; gap: 4px 16px; }
+  nav { order: 3; width: 100%; height: 50px; overflow-x: auto; overflow-y: hidden; }
+  nav a { flex-shrink: 0; }
+  .account-actions { gap: 10px; }
+}
+@media (max-width: 760px) {
+  .brand-logo { width: 50px; height: 50px; }
+  .header-inner { padding: 6px 16px 0; }
+  .toolbar { gap: 12px; }
+  .toolbar > select { width: 100%; max-width: none; }
+  .application-date-controls > label { max-width: none; }
+  dialog { padding: 26px; max-height: 88dvh; }
+  .modal-close { top: -13px; right: -13px; }
+  .form-actions > .btn { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

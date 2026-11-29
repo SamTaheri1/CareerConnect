@@ -61,6 +61,10 @@ const api = {
 
   const files = { "/": ["index.html", "text/html"], "/index.html": ["index.html", "text/html"], "/styles.css": ["styles.css", "text/css"], "/data.js": ["data.js", "text/javascript"], "/app.js": ["app.js", "text/javascript"] };
 
+  files["/assets/careerconnect-icon.png"] = ["assets/careerconnect-icon.png", "image/png"];
+  files["/assets/favicon.ico"] = ["assets/favicon.ico", "image/x-icon"];
+  files["/favicon.ico"] = ["assets/favicon.ico", "image/x-icon"];
+
   const server = http.createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
