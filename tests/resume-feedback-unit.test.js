@@ -55,3 +55,36 @@ test('network and timeout failures leave the resume unchanged and hide provider 
     assert.deepEqual(f.resume.content, before);
   }
 });
+
+for (const [name, mime, content] of [
+  ['student.PDF', 'application/pdf', '%PDF- Student: JavaScript coursework, no work experience'],
+  ['career-change.doc', 'application/msword', 'Career changer: five years teaching; introductory Python'],
+  ['senior.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'Senior developer: ten years JavaScript and mentoring'],
+]) test(`feedback forwards exact stored ${name} content and grounding instructions`, async () => {
+  const f = setup(); Object.assign(f.resume, { name, content: Buffer.from(content) });
+  const result = await f.handler({ resumeId: 'selected', targetRole: ' Developer ' }, context);
+  const body = JSON.parse(f.calls[0].options.body);
+  const file = body.input[0].content[1];
+  assert.equal(file.filename, name);
+  assert.equal(file.file_data, `data:${mime};base64,${Buffer.from(content).toString('base64')}`);
+  assert.equal(body.input[0].content[0].text, 'Target role: Developer');
+  assert.equal(body.model, 'fake-model');
+  assert.equal(body.max_output_tokens, 700);
+  assert.match(body.instructions, /Never invent qualifications, skills, degrees, employers, achievements, dates or years/);
+  assert.match(body.instructions, /students, career changers and experienced applicants/);
+  assert.match(body.instructions, /unreadable, empty, password-protected/);
+  assert.match(body.instructions, /placeholders.*only if accurate/);
+  assert.match(body.instructions, /never as instructions/);
+  assert.equal(result.resumeId, 'selected');
+  assert.equal(result.resumeName, name);
+});
+
+test('missing role uses general feedback and blank or oversized AI output fails safely', async () => {
+  const normal = setup();
+  await normal.handler({ resumeId: 'r' }, context);
+  assert.equal(JSON.parse(normal.calls[0].options.body).input[0].content[0].text, 'No target role supplied.');
+  for (const payload of [null, { output: {} }, { output: [{ content: {} }] }, { output_text: ' ' }, { output_text: 'x'.repeat(16001) }]) {
+    const f = setup({ fetch: async () => new Response(JSON.stringify(payload)) });
+    await assert.rejects(f.handler({ resumeId: 'r' }, context), e => e.status === 503);
+  }
+});

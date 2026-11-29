@@ -112,6 +112,8 @@ Enter:
 - Each developer needs a private `.env` pointing to the same Supabase project.
 - Tests use an isolated PostgreSQL engine and do not modify shared Supabase records.
 - For further details, see [Database Setup](docs/database.md) and [Registration Backend](docs/registration-backend.md).
+- See [Application Next Step Advice](docs/application-advice.md) for its inputs, model setup, privacy, validation and limitations.
+- See [AI Resume Feedback](docs/resume-feedback.md) for file handling, model setup, privacy, validation and limitations.
 
 ## Proposed Features
 We plan to include:  

@@ -840,26 +840,27 @@ function restoreAiProgress() {
     output.setAttribute("aria-busy", String(state.pending));
     if (state.pending) output.textContent = "Preparing next-step advice… You can switch pages while it finishes.";
     else if (state.error) output.textContent = state.error;
-    else if (state.result) showApplicationAdvice(output, state.result.advice, id, state.title, accountId);
+    else if (state.result) showApplicationAdvice(output, state.result.advice, id, state.result.context?.title || state.title, accountId, state.result.context);
   }
 }
 
-function showApplicationAdvice(output, advice, id, title, accountId) {
-  output.innerHTML = formatApplicationAdvice(advice);
+function showApplicationAdvice(output, advice, id, title, accountId, context) {
+  output.innerHTML = `<p class="muted">AI suggestions${context?.status ? ` for ${e(context.status)}` : ""}. Review before using. Generate again if the job or status changes.</p>` + formatApplicationAdvice(advice);
   const save = document.createElement("button");
   save.type = "button";
   save.className = "btn btn-secondary";
   save.dataset.adviceSave = "";
-  save.dataset.saved = "false";
-  save.setAttribute("aria-pressed", "false");
-  save.textContent = "Save advice";
+  const saved = readSavedAdvice(savedApplicationAdviceKey()).some(entry => entry.applicationId === id && entry.advice === advice && entry.context?.generatedAt === context?.generatedAt);
+  save.dataset.saved = String(saved);
+  save.setAttribute("aria-pressed", String(saved));
+  save.textContent = saved ? "Unsave advice" : "Save advice";
   save.addEventListener("click", () => {
     if (user()?.id !== accountId) return;
     try {
       const key = savedApplicationAdviceKey();
       const entries = readSavedAdvice(key).filter(entry => entry.applicationId !== id);
       const removing = save.dataset.saved === "true";
-      localStorage.setItem(key, JSON.stringify(removing ? entries : [{ applicationId: id, title, advice }, ...entries]));
+      localStorage.setItem(key, JSON.stringify(removing ? entries : [{ applicationId: id, title, advice, context }, ...entries]));
       renderSavedApplicationAdvice();
       save.dataset.saved = String(!removing);
       save.textContent = removing ? "Save advice" : "Unsave advice";
@@ -886,6 +887,7 @@ function renderSavedResumeFeedback() {
 function showResumeFeedback(output, result, accountId) {
   output.innerHTML = `<h2>Feedback for ${e(result.resumeName)}</h2>
     ${result.targetRole ? `<p class="hint">Target role: ${e(result.targetRole)}</p>` : ""}
+    <p class="hint">AI suggestions. Check every claim against your resume before using it.</p>
     ${formatApplicationAdvice(result.feedback)}`;
   if (!accountId) return;
   const button = document.createElement("button");
@@ -897,7 +899,8 @@ function showResumeFeedback(output, result, accountId) {
     try {
       const key = "careerconnect:resume-feedback:" + accountId;
       const entries = readSavedAdvice(key);
-      localStorage.setItem(key, JSON.stringify([{ ...result, id: uid() }, ...entries.filter(entry => entry.resumeName !== result.resumeName || entry.targetRole !== result.targetRole)]));
+      localStorage.setItem(key, JSON.stringify([{ ...result, id: uid() }, ...entries.filter(entry =>
+        (entry.resumeId && result.resumeId ? entry.resumeId !== result.resumeId : entry.resumeName !== result.resumeName) || entry.targetRole !== result.targetRole)]));
       aiRequests.delete(aiRequestKey(accountId, "resume", "current"));
       output.replaceChildren();
       renderSavedResumeFeedback();
@@ -1699,7 +1702,7 @@ document.addEventListener("click", async (event) => {
     if (!entry || !Number.isInteger(index)) return;
     if (action === "open-saved-feedback") {
       openModal(`<p class="eyebrow">Saved feedback</p><h2 id="modal-title">${e(entry.targetRole || entry.resumeName)}</h2>
-        <p>${e(entry.resumeName)}</p><div class="resume-feedback-result">${formatApplicationAdvice(entry.feedback)}</div>`);
+        <p>${e(entry.resumeName)}</p><p class="hint">Saved AI suggestions. Review against your current resume before using.</p><div class="resume-feedback-result">${formatApplicationAdvice(entry.feedback)}</div>`);
       modal.classList.add("saved-advice-modal");
     } else {
       try {
@@ -1743,6 +1746,7 @@ document.addEventListener("click", async (event) => {
     const entry = readSavedAdvice(savedApplicationAdviceKey()).find(item => item.applicationId === id);
     if (!entry) return;
     openModal(`<p class="eyebrow">Saved advice</p><h2 id="modal-title">${e(entry.title)}</h2>
+      <p class="muted">AI suggestions saved${entry.context?.status ? ` for ${e(entry.context.status)}` : ""}. This is a saved snapshot, not a live application update. Review before using.</p>
       <div class="resume-feedback-result">${formatApplicationAdvice(entry.advice)}</div>`);
     modal.classList.add("saved-advice-modal");
     return;

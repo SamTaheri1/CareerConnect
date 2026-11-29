@@ -78,6 +78,39 @@ test("resume feedback replaces duplicate role entries and isolates accounts", ()
   assert.doesNotMatch(f.elements.get("#saved-resume-feedback").innerHTML, /Developer/);
 });
 
+test("different resumes with the same filename keep separate feedback and each can reopen", async () => {
+  const f = fixture();
+  for (const resumeId of ["first", "second", "first"]) {
+    const output = f.element();
+    f.scope.showResumeFeedback(output, { resumeId, resumeName: "resume.pdf", targetRole: "Developer", feedback: "## Strengths\n- " + resumeId }, "one");
+    output.children[0].click();
+  }
+  const entries = JSON.parse(f.storage.get("careerconnect:resume-feedback:one"));
+  assert.equal(entries.length, 2);
+  assert.deepEqual(entries.map(entry => entry.resumeId), ["first", "second"]);
+  const reloaded = fixture(f.storage);
+  await reloaded.scope.click("open-saved-feedback", "1");
+  assert.match(reloaded.modal(), /second/);
+  await reloaded.scope.click("unsave-feedback", "1");
+  assert.equal(JSON.parse(f.storage.get("careerconnect:resume-feedback:one")).length, 1);
+});
+
+test("failed resume generation and storage errors preserve saved feedback", async () => {
+  const f = fixture(new Map(), async () => { throw new Error("provider failed"); });
+  const output = f.element();
+  const result = { resumeId: "r", resumeName: "resume.pdf", targetRole: "", feedback: "Original" };
+  f.scope.showResumeFeedback(output, result, "one");
+  output.children[0].click();
+  const before = f.storage.get("careerconnect:resume-feedback:one");
+  await f.scope.generateAiResult("resume", "current", { resumeId: "r" });
+  assert.equal(f.storage.get("careerconnect:resume-feedback:one"), before);
+  f.scope.showResumeFeedback(output, result, "one");
+  f.scope.localStorage.setItem = () => { throw new Error("Quota exceeded"); };
+  output.children.at(-1).click();
+  assert.ok(f.messages.includes("Could not save feedback in this browser."));
+  assert.equal(f.storage.get("careerconnect:resume-feedback:one"), before);
+});
+
 test("generated advice saves, reopens and unsaves with confirmation", async () => {
   const f = fixture(), output = f.element();
   const card = { querySelector: selector => selector === "h3" ? { textContent: "Developer" } : output };
@@ -95,6 +128,45 @@ test("generated advice saves, reopens and unsaves with confirmation", async () =
   save.click();
   await f.scope.click("unsave-advice", "app");
   assert.equal(JSON.parse(f.storage.get("careerconnect:application-advice:one")).length, 0);
+});
+
+test("saved advice reloads as a status snapshot and stays isolated from other accounts", async () => {
+  const f = fixture(), output = f.element();
+  const context = { title: "Current developer job", status: "Applied", generatedAt: "2026-11-29T12:00:00.000Z" };
+  const advice = "## Follow up\n- **Review** this draft. <script>alert(1)</script>";
+  f.scope.showApplicationAdvice(output, advice, "app", context.title, "one", context);
+  output.children[0].click();
+  const reloaded = fixture(f.storage);
+  await reloaded.scope.click("open-saved-advice", "app");
+  assert.match(reloaded.modal(), /saved for Applied/);
+  assert.match(reloaded.modal(), /saved snapshot/);
+  assert.match(reloaded.modal(), /&lt;script&gt;/);
+  assert.doesNotMatch(reloaded.modal(), /<script>/);
+  const restoredOutput = reloaded.element();
+  reloaded.scope.showApplicationAdvice(restoredOutput, advice, "app", context.title, "one", context);
+  assert.equal(restoredOutput.children[0].textContent, "Unsave advice");
+  reloaded.switchAccount("two");
+  reloaded.scope.renderSavedApplicationAdvice();
+  assert.doesNotMatch(reloaded.elements.get("#saved-application-advice").innerHTML, /Current developer job/);
+  restoredOutput.children[0].click();
+  assert.equal(JSON.parse(f.storage.get("careerconnect:application-advice:one")).length, 1);
+  reloaded.switchAccount("one");
+  await reloaded.scope.click("unsave-advice", "app");
+  assert.equal(JSON.parse(f.storage.get("careerconnect:application-advice:one")).length, 0);
+});
+
+test("advice storage errors are clear and failed generation does not replace a saved result", async () => {
+  const f = fixture(new Map(), async () => { throw new Error("provider failure"); });
+  const output = f.element();
+  f.scope.showApplicationAdvice(output, "Saved advice", "app", "Developer", "one");
+  output.children[0].click();
+  const before = f.storage.get("careerconnect:application-advice:one");
+  await f.scope.generateAiResult("advice", "app", { applicationId: "app" });
+  assert.equal(f.storage.get("careerconnect:application-advice:one"), before);
+  f.scope.localStorage.setItem = () => { throw new Error("Quota exceeded"); };
+  output.children[0].click();
+  assert.ok(f.messages.includes("Could not save advice in this browser."));
+  assert.equal(output.children[0].textContent, "Unsave advice");
 });
 
 test("bell remembers seen alerts across reload and login and flags only new unread alerts", () => {
