@@ -395,7 +395,7 @@ nav a.active:after {
   margin: 0;
   flex-shrink: 0;
 }
-.check span {
+.filter-section .check span {
   margin-left: auto;
   color: #859087;
   font-size: 12px;
@@ -1616,7 +1616,7 @@ body:has(dialog[open]) { overflow: hidden; }
   height: 60px;
   object-fit: contain;
   flex-shrink: 0;
-  margin: 0 -4px 0 -12px;
+  margin: 0 12px 0 0;
 }
 nav { gap: 6px; min-width: 0; }
 nav a {
@@ -1720,4 +1720,195 @@ dialog h2 { padding-right: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* The same components use these surfaces in both themes. */
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --chart-applied: #225c4b;
+  --chart-review: #709e86;
+  --chart-interview: #d59b35;
+  --chart-offered: #497ba4;
+  --chart-rejected: #b85d65;
+}
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--green);
+}
+.theme-toggle:hover { background: var(--soft); border-color: var(--line); }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8f0eb;
+  --muted: #afc2b8;
+  --green: #a2d4b1;
+  --green-dark: #174638;
+  --line: #35483e;
+  --canvas: #101a16;
+  --surface: #1a2922;
+  --soft: #263d30;
+  --lime: #d8ec9b;
+  --white: #1a2922;
+  --chart-applied: #91c9a5;
+  --chart-review: #b0c4b6;
+  --chart-interview: #e8b85b;
+  --chart-offered: #80b7e2;
+  --chart-rejected: #e3959e;
+}
+:root[data-theme="dark"] :is(.site-header, .search-form, .job-card, .aside-card, .panel, .stat, .application, .empty, .skip-link, .filters, dialog) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] :is(input, select, textarea, .btn-secondary) {
+  background: #14211a;
+  color: var(--ink);
+  border-color: #4c6355;
+}
+:root[data-theme="dark"] .search-field input { background: transparent; }
+:root[data-theme="dark"] .job-title { color: var(--ink); }
+:root[data-theme="dark"] :is(.save-btn, .search-field svg, .empty .icon) { color: var(--muted); }
+:root[data-theme="dark"] input:disabled { color: #a4b4aa; background: #202e26; opacity: 1; }
+:root[data-theme="dark"] input::placeholder, :root[data-theme="dark"] textarea::placeholder { color: #a0b3a7; opacity: 1; }
+:root[data-theme="dark"] input::file-selector-button { background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; }
+:root[data-theme="dark"] :is(.btn-primary, .aside-card.feature .btn) { background: #a2d4b1; color: #10271a; }
+:root[data-theme="dark"] .btn-primary:hover { background: #b8e2c4; }
+:root[data-theme="dark"] .btn-secondary:hover { background: var(--soft); }
+:root[data-theme="dark"] .btn-danger { background: #4b292b; color: #ffc2be; }
+:root[data-theme="dark"] :is(.avatar, .modal-close, .save-btn.saved, .tag, .upload, .notice, .preparation-checklist, .recruiter-messages article, .resume-feedback-result:not(:empty)) {
+  background: #223a2c;
+  color: #d0e7d7;
+  border-color: #45684f;
+}
+:root[data-theme="dark"] :is(.modal-close:hover, nav a:hover, nav a.active, .notification-bell:hover, .notification-bell.active, .chart-options [aria-pressed="true"], .application-status-card:hover, .application-status-card[aria-pressed="true"]) {
+  background: #2a4533;
+  color: #c5ebce;
+  border-color: #8ac09a;
+}
+:root[data-theme="dark"] :is(.notification-bell, .footer-brand, .application-note, .detail-copy ul, .aside-card ul, .aside-note, .popular button, .check span, .section-label) { color: var(--muted); }
+:root[data-theme="dark"] .aside-card.feature { background: #174638; color: #f0f7f2; }
+:root[data-theme="dark"] .aside-card.feature p { color: #cfe0d5; }
+:root[data-theme="dark"] .brand-logo { background: #edf5e9; border-radius: 50%; }
+:root[data-theme="dark"] .status { background: #2c3b47; color: #d1e2f1; }
+:root[data-theme="dark"] .status.interview { background: #473c21; color: #f1d18a; }
+:root[data-theme="dark"] .status.under-review { background: #293e55; color: #c0d9f7; }
+:root[data-theme="dark"] .status.offered { background: #254431; color: #b5e3bb; }
+:root[data-theme="dark"] .status.rejected { background: #4b2c2d; color: #ffc1bb; }
+:root[data-theme="dark"] :is(.status.closed, .status.archived) { background: #383e37; color: #d0d6c9; }
+:root[data-theme="dark"] .error { color: #ffb6aa; }
+:root[data-theme="dark"] .analytics-track { background: #304239; }
+:root[data-theme="dark"] .analytics-line text { fill: var(--muted); }
+:root[data-theme="dark"] .analytics-line polyline { stroke: var(--chart-applied); }
+:root[data-theme="dark"] .analytics-line circle { fill: var(--chart-applied); }
+:root[data-theme="dark"] :is(.card-bottom, .filter-section, .search-field + .search-field, .analytics-table th, .analytics-table td, .application-status-group, .saved-advice-section) { border-color: var(--line); }
+:root[data-theme="dark"] .resume-preview-frame { background: var(--surface); border-color: var(--line); }
+:root[data-theme="dark"] dialog::backdrop { background: #030b08a8; }
+
+/* Keep spacing structural, so both themes use the same geometry. */
+:root { --radius: 16px; }
+.filters {
+  padding: 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.filter-heading { gap: 12px; margin-bottom: 22px; }
+.filter-heading button { padding: 0; line-height: 1.5; flex-shrink: 0; }
+.filter-section { padding-bottom: 18px; margin-bottom: 20px; }
+.filter-section fieldset { min-inline-size: 0; }
+.filter-section legend { margin-bottom: 10px; }
+.filter-section .check { gap: 10px; margin: 12px 0; }
+.filters > label { margin: 0; }
+.filters select { margin-top: 8px; }
+.results-heading { min-height: 44px; align-items: center; margin-bottom: 18px; }
+.results-heading h2 { line-height: 1.5; }
+.sort-label { gap: 10px; margin: 0; align-items: center; }
+.sort-label select {
+  margin: 0;
+  padding: 10px 12px;
+  min-width: 138px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 22px;
+}
+.preparation-checklist {
+  margin-top: 28px;
+  padding: 24px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.preparation-checklist .eyebrow { margin: 0 0 10px; }
+.preparation-checklist h2 { margin: 0 0 10px; }
+.preparation-checklist .hint { margin: 0 0 16px; line-height: 1.6; }
+.preparation-checklist fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.preparation-checklist .check { align-items: flex-start; gap: 12px; padding: 10px 0; margin: 0; line-height: 1.6; }
+.preparation-checklist .check input { margin: 2px 0 0; flex: 0 0 17px; }
+.preparation-checklist .check span { margin: 0; flex: 1; min-width: 0; font-size: 14px; color: var(--ink); }
+.panel, .job-card, .application, .aside-card, .stat, .empty { border-radius: var(--radius); }
+.application { padding: 22px 24px; gap: 20px; }
+.application h3 { margin-bottom: 6px; }
+.application h3 > .btn-text {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  justify-content: flex-start;
+}
+.application .grow > p { line-height: 1.6; }
+.notification-statuses details { padding: 14px 0; }
+:root[data-theme="dark"] .notification-statuses details { border-color: var(--line); }
+.notification-statuses summary { margin-bottom: 12px; }
+.notification-statuses details:not([open]) summary { margin-bottom: 0; }
+.job-top > .grow { min-width: 0; }
+.job-top .company-name { line-height: 1.5; }
+.job-top .posted { margin-top: 4px; }
+@media (max-width: 760px) {
+  .brand-logo { margin-right: 10px; }
+  .filters { padding: 20px; }
+  .results-heading { flex-wrap: wrap; gap: 12px; }
+  .sort-label { margin-left: auto; }
+  .preparation-checklist { padding: 20px; }
+  .application { padding: 20px; gap: 14px; }
+}
+
+.job-card[data-job-card] { cursor: pointer; }
+.job-card[data-job-card]:focus-visible { outline: 3px solid #85aa40; outline-offset: 3px; }
+dialog.job-detail-modal { width: min(1040px, calc(100vw - 32px)); max-width: calc(100vw - 32px); max-height: 88dvh; }
+.job-detail-modal .detail-layout { grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; }
+.job-detail-modal .detail-header { padding-right: 12px; }
+.job-detail-modal .detail-header h1 { font-size: 28px; }
+@media (max-width: 900px) {
+  .job-detail-modal .detail-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* One clean chevron for native dropdowns in either theme. */
+:root {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352675b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bed6c6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+}
+:root select:not([multiple]):not([size]),
+:root[data-theme] select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
 }

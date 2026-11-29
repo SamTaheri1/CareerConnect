@@ -61,6 +61,8 @@ function recruiterOwnsApplication(application, jobs, recruiterId) {
 const main = document.querySelector("#main");
 const modal = document.querySelector("#modal");
 const icons = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  moon: '<path d="M20.5 13.5A9 9 0 0 1 10.5 3.5a9 9 0 1 0 10 10Z"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   briefcase:
@@ -74,6 +76,11 @@ const icons = {
 };
 function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.briefcase}</svg>`;
+}
+function themeButton() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  return `<button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="${label}" title="${label}">${icon(dark ? "sun" : "moon")}</button>`;
 }
 function e(value = "") {
   return String(value).replace(
@@ -487,8 +494,8 @@ function header(route) {
     ? `<a href="#notifications" id="notification-bell" class="notification-bell${route === "notifications" ? " active" : ""}" aria-label="Notifications" ${route === "notifications" ? 'aria-current="page"' : ""}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
-      </svg><span class="notification-dot" hidden></span></a><a href="#profile" class="avatar" aria-label="My profile">${e(person.name.slice(0, 1).toUpperCase())}</a><a class="account-name" href="#profile">${e(person.name.split(" ")[0])}</a><button class="btn btn-text" data-action="logout">Log out</button>`
-    : '<a href="#login" class="btn btn-text">Log in</a><a href="#register" class="btn btn-primary">Get started ' +
+      </svg><span class="notification-dot" hidden></span></a>${themeButton()}<a href="#profile" class="avatar" aria-label="My profile">${e(person.name.slice(0, 1).toUpperCase())}</a><a class="account-name" href="#profile">${e(person.name.split(" ")[0])}</a><button class="btn btn-text" data-action="logout">Log out</button>`
+    : themeButton() + '<a href="#login" class="btn btn-text">Log in</a><a href="#register" class="btn btn-primary">Get started ' +
     icon("arrow") +
     "</a>";
   void refreshNotificationBell();
@@ -617,7 +624,7 @@ function renderJobs() {
     <div class="popular">Popular searches: ${["Developer", "Design", "Marketing", "Intern"].map((term) => `<button data-action="popular" data-term="${term}">${term}</button>`).join("")}</div>
     <div class="jobs-layout"><button class="btn btn-secondary filter-toggle" data-action="filters" aria-expanded="false" aria-controls="filters">${icon("filter")} Filters</button><aside id="filters" class="filters" aria-label="Job filters"><div class="filter-heading"><h2>Filters</h2><button data-action="clear-filters">Clear all</button></div>${checkGroup("Job type", "types", ["Full-time", "Part-time", "Internship", "Contract"])}${checkGroup("Workplace", "arrangements", ["On-site", "Hybrid", "Remote"])}${checkGroup("Experience level", "levels", ["Entry level", "Mid level", "Senior level"])}<label>Field of work<select id="category" class="filter-select"><option value="">All fields</option>${["Technology", "Design", "Marketing", "Business", "Other"].map((v) => `<option ${filters.category === v ? "selected" : ""}>${v}</option>`).join("")}</select></label></aside>
     <section aria-label="Job results"><div class="results-heading"><h2 id="results-count" aria-live="polite"></h2><label class="sort-label">Sort by <select id="sort"><option value="newest" ${filters.sort === "newest" ? "selected" : ""}>Newest first</option><option value="salary" ${filters.sort === "salary" ? "selected" : ""}>Highest salary</option><option value="deadline" ${filters.sort === "deadline" ? "selected" : ""}>Closing soon</option></select></label></div><div id="job-results"></div></section>
-    <aside class="right-rail"><div class="aside-card feature"><div class="feature-symbol">↗</div><h2>Your next move,<br>all in one place.</h2><p>Keep your resume ready and your applications organized.</p><a class="btn" href="#${user() ? "profile" : "register"}">${user() ? "Update your profile" : "Create your profile"} ${icon("arrow")}</a></div><div class="aside-card"><div class="section-label">A SMALL HEAD START</div><h3>Make your application count.</h3><ul><li>Keep your resume up to date.</li><li>Show work you’re proud of.</li><li>Make each application personal.</li></ul></div><p class="aside-note">A new opportunity doesn’t have to mean starting over. Bring what you know.</p></aside></div>`);
+    <aside class="right-rail"><div class="aside-card feature"><div class="feature-symbol">↗</div><h2>Your next move,<br>all in one place.</h2><p>Keep your resume ready and your applications organized.</p><a class="btn" href="#${user() ? "profile" : "register"}">${user() ? "Update your profile" : "Create your profile"} ${icon("arrow")}</a></div><div class="aside-card"><div class="section-label">A SMALL HEAD START</div><h3>Make your application count.</h3><ul><li>Keep your resume up to date.</li><li>Show work you’re proud of.</li><li>Make each application personal.</li></ul></div></aside></div>`);
   updateResults();
 }
 
@@ -681,12 +688,16 @@ function updateResults() {
 }
 function jobCard(job) {
   const saved = user()?.saved?.includes(job.id);
-  return `<article class="job-card"><div class="job-top">${logo(job)}<div><div class="company-name">${e(job.company)}</div><div class="posted">${posted(job.createdAt)}</div></div>${user()?.role !== "recruiter" ? `<button class="save-btn ${saved ? "saved" : ""}" data-action="save" data-id="${job.id}" aria-label="${saved ? "Unsave" : "Save"} ${e(job.title)}" aria-pressed="${!!saved}">${icon("bookmark")}</button>` : ""}</div><a class="job-title" href="#job/${job.id}">${e(job.title)}</a><div class="job-meta"><span>${icon("pin")}${e(job.location)}</span><span>${icon("briefcase")}${e(job.type)}</span><span>• ${e(job.arrangement)}</span></div><div class="tags">${job.tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join("")}${!isOpen(job) ? '<span class="tag">Closed</span>' : ""}</div><div class="card-bottom"><span class="salary">${salary(job)} <small>/ year</small></span><a class="details-link" href="#job/${job.id}">View job ${icon("arrow")}</a></div></article>`;
+  return `<article class="job-card" data-job-card="${e(job.id)}" tabindex="0" aria-label="View details for ${e(job.title)}"><div class="job-top">${logo(job)}<div><div class="company-name">${e(job.company)}</div><div class="posted">${posted(job.createdAt)}</div></div>${user()?.role !== "recruiter" ? `<button class="save-btn ${saved ? "saved" : ""}" data-action="save" data-id="${job.id}" aria-label="${saved ? "Unsave" : "Save"} ${e(job.title)}" aria-pressed="${!!saved}">${icon("bookmark")}</button>` : ""}</div><a class="job-title" href="#job/${job.id}">${e(job.title)}</a><div class="job-meta"><span>${icon("pin")}${e(job.location)}</span><span>${icon("briefcase")}${e(job.type)}</span><span>• ${e(job.arrangement)}</span></div><div class="tags">${job.tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join("")}${!isOpen(job) ? '<span class="tag">Closed</span>' : ""}</div><div class="card-bottom"><span class="salary">${salary(job)} <small>/ year</small></span><a class="details-link" href="#job/${job.id}">View job ${icon("arrow")}</a></div></article>`;
 }
-function renderDetail(id) {
+function renderDetail(id, inModal = false) {
+  const show = inModal ? content => {
+    openModal(content);
+    modal.classList.add("job-detail-modal");
+  } : shell;
   const job = db.jobs.find((item) => item.id === id);
   if (!job)
-    return shell(
+    return show(
       empty(
         "Job not found",
         "This listing is no longer available.",
@@ -697,8 +708,8 @@ function renderDetail(id) {
   const applied = db.applications.some(
     (app) => app.jobId === id && app.userId === person?.id,
   );
-  shell(
-    `<a class="back-link" href="#jobs">${icon("back")} Back to jobs</a><div class="detail-layout"><article class="panel detail-copy"><div class="detail-header"><div class="job-top">${logo(job)}<div><strong>${e(job.company)}</strong><div class="posted">${posted(job.createdAt)}</div></div></div><h1>${e(job.title)}</h1><div class="job-meta"><span>${icon("pin")}${e(job.location)}</span><span>${e(job.arrangement)}</span><span>${e(job.type)}</span></div><div class="tags">${job.tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join("")}</div></div><h2>About the role</h2><p class="application-note">${e(job.description)}</p><h2>What you’ll do</h2><ul>${job.responsibilities.map((item) => `<li>${e(item)}</li>`).join("")}</ul><h2>What you’ll bring</h2><ul>${job.requirements.map((item) => `<li>${e(item)}</li>`).join("")}</ul>${isOpen(job) ? preparationChecklist(job.id) : ""}</article><aside><div class="panel"><h2>At a glance</h2><dl class="facts"><div><dt>Annual salary · CAD</dt><dd>${salary(job)}</dd></div><div><dt>Experience</dt><dd>${e(job.level)}</dd></div><div><dt>Field of work</dt><dd>${e(job.category)}</dd></div><div><dt>Apply by</dt><dd>${date(job.deadline)}</dd></div></dl><div class="form-actions">${person?.role === "recruiter" ? (job.ownerId === person.id ? `<a class="btn btn-primary wide" href="#edit-job/${job.id}">Edit posting</a>` : '<span class="hint">Sign in as a job seeker to apply.</span>') : `<button class="btn btn-primary wide" data-action="apply" data-id="${id}" ${applied || !isOpen(job) ? "disabled" : ""}>${applied ? "Application submitted" : !isOpen(job) ? "Applications closed" : "Apply for this job " + icon("arrow")}</button>`}</div>${person?.role !== "recruiter" ? `<button class="btn btn-text wide" data-action="save" data-id="${id}">${icon("bookmark")}${person?.saved?.includes(id) ? "Remove from saved" : "Save for later"}</button>` : ""}${applied ? '<a href="#applications" class="btn btn-text wide">Track your application</a>' : ""}</div></aside></div>`,
+  show(
+    `${inModal ? "" : `<a class="back-link" href="#jobs">${icon("back")} Back to jobs</a>`}<div class="detail-layout"><article class="panel detail-copy"><div class="detail-header"><div class="job-top">${logo(job)}<div><strong>${e(job.company)}</strong><div class="posted">${posted(job.createdAt)}</div></div></div><h1 ${inModal ? 'id="modal-title"' : ""}>${e(job.title)}</h1><div class="job-meta"><span>${icon("pin")}${e(job.location)}</span><span>${e(job.arrangement)}</span><span>${e(job.type)}</span></div><div class="tags">${job.tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join("")}</div></div><h2>About the role</h2><p class="application-note">${e(job.description)}</p><h2>What you’ll do</h2><ul>${job.responsibilities.map((item) => `<li>${e(item)}</li>`).join("")}</ul><h2>What you’ll bring</h2><ul>${job.requirements.map((item) => `<li>${e(item)}</li>`).join("")}</ul>${isOpen(job) ? preparationChecklist(job.id) : ""}</article><aside><div class="panel"><h2>At a glance</h2><dl class="facts"><div><dt>Annual salary · CAD</dt><dd>${salary(job)}</dd></div><div><dt>Experience</dt><dd>${e(job.level)}</dd></div><div><dt>Field of work</dt><dd>${e(job.category)}</dd></div><div><dt>Apply by</dt><dd>${date(job.deadline)}</dd></div></dl><div class="form-actions">${person?.role === "recruiter" ? (job.ownerId === person.id ? `<a class="btn btn-primary wide" href="#edit-job/${job.id}">Edit posting</a>` : '<span class="hint">Sign in as a job seeker to apply.</span>') : `<button class="btn btn-primary wide" data-action="apply" data-id="${id}" ${applied || !isOpen(job) ? "disabled" : ""}>${applied ? "Application submitted" : !isOpen(job) ? "Applications closed" : "Apply for this job " + icon("arrow")}</button>`}</div>${person?.role !== "recruiter" ? `<button class="btn btn-text wide" data-action="save" data-id="${id}">${icon("bookmark")}${person?.saved?.includes(id) ? "Remove from saved" : "Save for later"}</button>` : ""}${applied ? '<a href="#applications" class="btn btn-text wide">Track your application</a>' : ""}</div></aside></div>`,
   );
 }
 function renderAuth(mode) {
@@ -1023,7 +1034,7 @@ function renderSavedApplicationAdvice() {
 }
 
 function renderApplicationChart(summary, type) {
-  const colors = ["#225c4b", "#709e86", "#d59b35", "#497ba4", "#b85d65"];
+  const colors = ["var(--chart-applied)", "var(--chart-review)", "var(--chart-interview)", "var(--chart-offered)", "var(--chart-rejected)"];
   const legend = `<ul class="analytics-legend">${statuses.map((status, i) =>
     `<li><span style="background:${colors[i]}" aria-hidden="true"></span>${e(status)} <strong>${summary.counts[status]}</strong></li>`).join("")}</ul>`;
   if (!summary.total) return '<p class="hint" role="status">No applications in this date range.</p>';
@@ -1211,7 +1222,7 @@ function renderPostings() {
     .filter((job) => job.ownerId === user().id)
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   shell(
-    `<div class="page-title"><div><div class="eyebrow">Build your team</div><h1>My job postings</h1><p>Give good people a place to do good work.</p></div><a href="#new-job" class="btn btn-primary">+ Post a job</a></div>${jobs.map((job) => `<article class="job-card recruiter-job"><div class="job-top">${logo(job)}<div class="grow"><h3><a href="#job/${job.id}">${e(job.title)}</a></h3><p>${e(job.company)} · ${e(job.location)} · ${e(job.type)}</p></div></div><div class="card-bottom"><div class="inline-actions">${badge(job.status === "Archived" ? "Archived" : isOpen(job) ? "Open" : "Closed")}<span class="small muted">${db.applications.filter((app) => app.jobId === job.id).length} applicants · Closes ${date(job.deadline)}</span></div><div class="inline-actions"><a class="btn btn-text" href="#candidates/${job.id}">View applicants</a><a class="btn btn-secondary" href="#edit-job/${job.id}">Edit</a>${job.status === "Archived" ? "" : `<button class="btn btn-secondary" data-action="toggle-job" data-id="${job.id}">${job.status === "Open" ? "Close" : "Reopen"}</button>`}<button class="btn btn-secondary" data-action="archive-job" data-id="${job.id}">${job.status === "Archived" ? "Restore" : "Archive"}</button></div></div></article>`).join("") || empty("Your first hire starts here", "Post a role with the details candidates need to apply.", '<a href="#new-job" class="btn btn-primary">Create a job posting</a>')}`,
+    `<div class="page-title"><div><div class="eyebrow">Build your team</div><h1>My job postings</h1><p>Give good people a place to do good work.</p></div><a href="#new-job" class="btn btn-primary">+ Post a job</a></div>${jobs.map((job) => `<article class="job-card recruiter-job" data-job-card="${e(job.id)}" tabindex="0" aria-label="View details for ${e(job.title)}"><div class="job-top">${logo(job)}<div class="grow"><h3><a href="#job/${job.id}">${e(job.title)}</a></h3><p>${e(job.company)} · ${e(job.location)} · ${e(job.type)}</p></div></div><div class="card-bottom"><div class="inline-actions">${badge(job.status === "Archived" ? "Archived" : isOpen(job) ? "Open" : "Closed")}<span class="small muted">${db.applications.filter((app) => app.jobId === job.id).length} applicants · Closes ${date(job.deadline)}</span></div><div class="inline-actions"><a class="btn btn-text" href="#candidates/${job.id}">View applicants</a><a class="btn btn-secondary" href="#edit-job/${job.id}">Edit</a>${job.status === "Archived" ? "" : `<button class="btn btn-secondary" data-action="toggle-job" data-id="${job.id}">${job.status === "Open" ? "Close" : "Reopen"}</button>`}<button class="btn btn-secondary" data-action="archive-job" data-id="${job.id}">${job.status === "Archived" ? "Restore" : "Archive"}</button></div></div></article>`).join("") || empty("Your first hire starts here", "Post a role with the details candidates need to apply.", '<a href="#new-job" class="btn btn-primary">Create a job posting</a>')}`,
   );
 }
 function selectField(label, name, options, value) {
@@ -1281,7 +1292,7 @@ modal.addEventListener("close", () => {
   if (!modal.open) clearResumePreview();
 });
 function openModal(content) {
-  modal.classList.remove("saved-advice-modal", "submitted-application-modal");
+  modal.classList.remove("saved-advice-modal", "submitted-application-modal", "job-detail-modal");
   clearResumePreview();
   document.querySelector("#modal-content").innerHTML =
     '<button type="button" class="modal-close" data-action="close-modal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' +
@@ -1705,10 +1716,36 @@ document.addEventListener("submit", async (event) => {
     if (button) button.disabled = false;
   }
 });
+function activateJobCard(event) {
+  const card = event.target.closest("[data-job-card]");
+  if (!card) return;
+  if (event.type === "keydown") {
+    if (event.target !== card || !["Enter", " "].includes(event.key)) return;
+  } else {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest("button, input, select, textarea, label, summary, [data-action]")) return;
+    const link = event.target.closest("a");
+    if (link && link.getAttribute("href") !== `#job/${card.dataset.jobCard}`) return;
+    if (window.getSelection()?.toString()) return;
+  }
+  event.preventDefault();
+  renderDetail(card.dataset.jobCard, true);
+}
+document.addEventListener("click", activateJobCard);
+document.addEventListener("keydown", activateJobCard);
+
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const { action, id } = button.dataset;
+  if (action === "toggle-theme") {
+    const theme = window.CareerConnectTheme.toggle();
+    button.innerHTML = icon(theme === "dark" ? "sun" : "moon");
+    const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    return;
+  }
   if (action === "application-chart") {
     if (!["bar", "line", "pie"].includes(id)) return;
     applicationChart = id;
@@ -1942,11 +1979,14 @@ document.addEventListener("click", async (event) => {
       }
       if (user().role !== "seeker") return;
       const saved = user().saved.includes(id);
+      const jobPopup = modal.open && modal.classList.contains("job-detail-modal");
       user().saved = toggleSavedJob(user().saved, id);
       await persist();
       const route = location.hash.slice(1).split("/")[0];
       if (route === "jobs" || !route) updateResults();
+      else if (jobPopup && route === "saved") renderSaved();
       else render();
+      if (jobPopup) renderDetail(id, true);
       toast(saved ? "Job removed from saved." : "Job saved for later.");
     } else if (action === "apply") applyModal(id);
     else if (action === "review") reviewModal(id);
@@ -2018,10 +2058,10 @@ document.addEventListener("change", async (event) => {
       : completed.filter((key) => key !== step);
     try {
       await persist();
-      renderDetail(job.id);
+      renderDetail(job.id, modal.open && modal.classList.contains("job-detail-modal"));
     } catch (error) {
       toast(error.message);
-      renderDetail(job.id);
+      renderDetail(job.id, modal.open && modal.classList.contains("job-detail-modal"));
     }
     return;
   }
