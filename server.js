@@ -9,6 +9,7 @@ const { createRegisterHandler } = require("./auth/register");
 const { createResumeFeedbackHandler } = require("./ai/resume-feedback");
 const { AuthRateLimiter } = require("./rate-limiter");
 const { createApplicationAdviceHandler } = require("./ai/application-advice");
+const { exportApplicationAnalytics } = require("./application-export");
 
 function json(response, status, body) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
@@ -67,6 +68,13 @@ const api = {
         if (request.headers["sec-fetch-site"] === "cross-site" || (request.headers.origin && request.headers.origin !== `http://${request.headers.host}` && request.headers.origin !== `https://${request.headers.host}`)) {
           return json(response, 403, { message: "Use the website to make this request." });
         }
+      }
+      if (url.pathname === `${config.apiBasePath}/application-analytics.pdf`) {
+        if (request.method !== "GET") return json(response, 405, { message: "Use GET." });
+        const pdf = await exportApplicationAnalytics(store, request, url.searchParams);
+        response.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="careerconnect-application-analytics.pdf"',
+          "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Length": pdf.length });
+        return response.end(pdf);
       }
       if (url.pathname === `${config.apiBasePath}/state`) {
         const person = (await store.session(request));

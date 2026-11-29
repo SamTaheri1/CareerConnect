@@ -1036,7 +1036,8 @@ function renderApplications() {
     `<button type="button" class="stat application-status-card" data-action="filter-application-status" data-id="${e(status)}" aria-pressed="${applicationFilter === status}"><strong>${count}</strong><span>${e(label)}</span></button>`;
   const summary = applicationAnalytics(db.applications, user().id, applicationDateRange);
   const analytics = `<section class="panel application-analytics">
-    <div class="toolbar"><h2>Application analytics</h2><div class="chart-options" role="group" aria-label="Chart type">
+    <div class="toolbar"><h2>Application analytics</h2><button type="button" class="btn btn-primary" data-action="export-application-analytics">Export to PDF ${icon("file")}</button></div>
+    <div class="toolbar"><p class="hint">Export includes the selected dates and application status.</p><div class="chart-options" role="group" aria-label="Chart type">
       ${[["bar", "Bar chart"], ["line", "Line graph"], ["pie", "Pie chart"]].map(([type, label]) =>
         `<button type="button" class="btn btn-secondary" data-action="application-chart" data-id="${type}" aria-pressed="${applicationChart === type}">${label}</button>`).join("")}
     </div></div>${renderApplicationChart(summary, applicationChart)}
@@ -1716,6 +1717,40 @@ document.addEventListener("click", async (event) => {
     return;
   }
 
+  if (action === "export-application-analytics") {
+    if (user()?.role !== "seeker" || button.disabled) return;
+    const accountId = user().id;
+    const label = button.innerHTML;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = "Creating PDF…";
+    try {
+      const params = new URLSearchParams({ ...applicationDateRange, status: applicationFilter,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      const base = window.CareerConnectConfig?.apiBasePath || "/api";
+      const response = await fetch(`${base}/application-analytics.pdf?${params}`, { cache: "no-store" });
+      const contentType = response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
+      if (!response.ok || contentType !== "application/pdf") throw new Error("Could not export your applications. Please try again.");
+      const pdf = await response.blob();
+      if (user()?.id !== accountId) return;
+      const url = URL.createObjectURL(pdf);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "careerconnect-application-analytics.pdf";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast("Application analytics PDF downloaded.");
+    } catch {
+      if (user()?.id === accountId) toast("Could not export your applications. Please try again.");
+    } finally {
+      button.disabled = false;
+      button.setAttribute("aria-busy", "false");
+      button.innerHTML = label;
+    }
+    return;
+  }
   if (action === "filter-application-status") {
     applicationFilter = id;
     renderApplications();
