@@ -1548,7 +1548,10 @@ async function handleSubmit(form) {
       try {
         if (previousFile) await fileOperation("put", previous.id, previousFile, previous.name);
         else await fileOperation("delete", previous.id);
-      } catch { }
+      } catch {
+        // Best effort: the server already rejected the replacement and the
+        // original profile entry was restored above.
+      }
       throw error;
     }
     modal.close();
