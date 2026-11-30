@@ -6,7 +6,10 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@electric-sql/pglite": "^0.5.15",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
     "pdfjs-dist": "^6.5.438"
   },
   "private": true,
@@ -16,6 +19,7 @@
   "scripts": {
     "setup": "node scripts/setup-local.js",
     "doctor": "node scripts/doctor.js",
+    "lint": "eslint . --max-warnings=0",
     "start": "node server.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "db:setup": "node scripts/setup-database.js",

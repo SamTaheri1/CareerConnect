@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    name: Node, PostgreSQL and automated tests
+    name: Node, PostgreSQL, ESLint and automated tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -60,6 +60,9 @@ jobs:
           git ls-files -z '*.js' | while IFS= read -r -d '' file; do
             node --check "$file" || exit 1
           done
+
+      - name: Run ESLint static analysis
+        run: npm run lint
 
       # npm test discovers every tests/*.test.js file, including new regression tests.
       # Node exits with a nonzero status if any test fails, which fails this CI job.

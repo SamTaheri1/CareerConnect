@@ -1,5 +1,21 @@
 # Verification
 
+## Sprint 4 final regression (November 29, 2026)
+
+The final local verification used Node.js 24 or newer and the same clean-install commands as CI:
+
+```sh
+npm ci
+npm run lint
+npm test
+```
+
+The clean install succeeded, ESLint completed with zero errors or warnings, and the full automated suite passed **172/172 tests** with zero failures, skips, cancellations, or todos. Tests use isolated PGlite databases and simulated AI-provider responses; they do not modify the shared Supabase database or make paid OpenAI requests.
+
+Sprint 4 added explicit regression coverage for accent-insensitive job search, combined filters, job sorting, recruiter messages, application status history, notification ownership, unread/read persistence, and escaped message display. The complete traceability matrix, initial static-analysis findings, corrective work, and remaining manual limits are recorded in [`sprint-4-quality-and-regression-report.md`](sprint-4-quality-and-regression-report.md).
+
+The Sprint 3 recruiter gaps identified in feedback are now executed by the full suite: job creation/editing in `posting-workflows.test.js` and `posting-persistence.test.js`, applicant status updates in `posting-workflows.test.js` and `recruiter-application-updates.test.js`, and prevention of new applications to archived postings in `posting-application-rules.test.js`.
+
 ## Sprint 3 automated coverage (November 19, 2026)
 
 Run `npm test` with Node.js 24 or later. The suite uses mocked AI providers and isolated PGlite databases; it does not call live OpenAI or modify the shared Supabase database. API integration tests start temporary localhost servers and require loopback connections to be permitted.

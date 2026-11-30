@@ -100,9 +100,13 @@ Open your browser and enter:
 
 The CareerConnect website should now be running.
 
-### Step 8: Run automated tests (optional)
+### Step 8: Run quality checks and automated tests
 
 Enter:
+
+`npm run lint`
+
+Then enter:
 
 `npm test`
 
@@ -111,7 +115,9 @@ Enter:
 - Data lives in Supabase, not GitHub or a local database file.
 - Each developer needs a private `.env` pointing to the same Supabase project.
 - Tests use an isolated PostgreSQL engine and do not modify shared Supabase records.
+- GitHub Actions runs JavaScript syntax checks, ESLint, and the full automated suite on every push and pull request.
 - For further details, see [Database Setup](docs/database.md) and [Registration Backend](docs/registration-backend.md).
+- See the [Sprint 4 Quality and Regression Report](docs/sprint-4-quality-and-regression-report.md) for test traceability, static-analysis findings, fixes, and remaining manual checks.
 - See [Application Next Step Advice](docs/application-advice.md) for its inputs, model setup, privacy, validation and limitations.
 - See [AI Resume Feedback](docs/resume-feedback.md) for file handling, model setup, privacy, validation and limitations.
 

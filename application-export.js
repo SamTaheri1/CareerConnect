@@ -57,8 +57,10 @@ function createApplicationPdf(report) {
     const left = 40, width = doc.page.width - 80;
     const green = "#1c5044", ink = "#253c33", muted = "#667a72", border = "#dce6e0";
     const colors = ["#225c4b", "#709e86", "#d59b35", "#497ba4", "#b85d65"];
-    const clean = value => String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ")
-      .replace(/[\u2010-\u2015]/g, "-");
+    const clean = value => Array.from(String(value ?? ""), character => {
+      const codePoint = character.codePointAt(0);
+      return codePoint < 32 || codePoint === 127 ? " " : character;
+    }).join("").replace(/[\u2010-\u2015]/g, "-");
     function label(value, x, y, size = 10, bold = false, color = ink, options = {}) {
       doc.font(bold ? "Helvetica-Bold" : "Helvetica").fontSize(size).fillColor(color)
         .text(clean(value), x, y, { width, ...options });
