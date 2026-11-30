@@ -254,6 +254,25 @@ test("all chart options render matching data and handle empty ranges", () => {
   }
 });
 
+test("Clear filters resets dates and a selected status, restoring the full history", () => {
+  const { scope, views } = dashboardFixture();
+  scope.applicationDateRange = { start: "2026-11-12", end: "2026-11-12" };
+  scope.applicationFilter = "Interview";
+  scope.renderApplications();
+  assert.doesNotMatch(views.page, /Design intern/);
+  const start = source.indexOf('  if (action === "clear-application-dates")');
+  const end = source.indexOf('  if (action === ', start + 5);
+  assert.ok(start >= 0 && end > start);
+  vm.runInContext('function clearFilters() { const action = "clear-application-dates";'
+    + source.slice(start, end) + '} clearFilters();', scope);
+  assert.equal(scope.applicationFilter, "All");
+  assert.deepEqual(JSON.parse(JSON.stringify(scope.applicationDateRange)), { start: "", end: "" });
+  assert.match(views.page, /Design intern/);
+  assert.match(views.page, /QA tester/);
+  assert.doesNotMatch(views.page, /Private posting/);
+  assert.match(views.page, /data-id="All" aria-pressed="true"/);
+});
+
 test("date range rejects reversed dates without changing active filters", async () => {
   const scope = vm.createContext({
     FormData: class { *[Symbol.iterator]() { yield ["start", "2026-11-30"]; yield ["end", "2026-11-01"]; } },

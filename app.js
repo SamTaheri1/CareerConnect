@@ -1754,6 +1754,7 @@ document.addEventListener("click", async (event) => {
   }
   if (action === "clear-application-dates") {
     applicationDateRange = { start: "", end: "" };
+    applicationFilter = "All";
     renderApplications();
     return;
   }
