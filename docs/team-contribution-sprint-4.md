@@ -23,7 +23,7 @@ Completion dates are based on GitHub closure dates in Toronto time. “Closed �
 | Issue # | Issue Title | Type | Responsible Member | Target Date | Priority | Completion Date | Status |
 |---|---|---|---|---|---|---|---|
 | #20 | Update Meeting Minutes | Task | Sami Fares | Nov 30 | Medium | Nov 30 | Closed |
-| #120 | Team Contribution Log | Documentation | Reza Ahsan | Nov 30 | High | Nov 30 — planned | Closed — planned |
+| #120 | Team Contribution Log | Documentation | Reza Ahsan | Nov 30 | High | Nov 30 — planned | Closed |
 | #121 | Add Story Points | Task | Sam Taheri | Nov 30 | Medium | Nov 30 — planned | Closed — planned |
 | #122 | Confirm Second AI Feature with TA | Task | Sam Taheri | Nov 30 | High | Nov 29 | Closed |
 | #123 | TT1 — Finalize Application Next-Step Advice | Task | Sam Taheri | Nov 30 | High | Nov 29 | Closed |
@@ -33,10 +33,10 @@ Completion dates are based on GitHub closure dates in Toronto time. “Closed �
 | #127 | TT5 — Complete Final Regression Testing | Task | Sami Fares | Nov 30 | High | Nov 30 | Closed |
 | #128 | TT6 — Finalize Acceptance and Unit Tests | Task | Reza Ahsan | Nov 30 | High | Nov 30 | Closed |
 | #129 | TT7 — Add Static Analysis to CI | Task | Sami Fares | Nov 30 | High | Nov 30 | Closed |
-| #130 | TT8 — Reorganize and Refactor Repository | Task | Matvei Cladcov | Nov 30 | High | Nov 30 — planned | Closed — planned |
+| #130 | TT8 — Reorganize and Refactor Repository | Task | Matvei Cladcov | Nov 30 | High | Nov 30 — planned | Closed |
 | #131 | TT9 — Complete Sprint 4 Pull Request Reviews | Task | Sami Fares | Nov 30 | High | Nov 30 | Closed |
 | #132 | TT10 — Document and Validate AI Features | Task | Reza Ahsan: documentation; Sam Taheri: AI testing | Nov 30 | High | Nov 30 | Closed |
-| #133 | TT11 — Complete Sprint 4 Project Documentation | Documentation | Matvei Cladcov | Nov 30 | High | Nov 30 — planned | Closed — planned |
+| #133 | TT11 — Complete Sprint 4 Project Documentation | Documentation | Matvei Cladcov | Nov 30 | High | Nov 30 — planned | Closed |
 | #134 | Sprint Planning 4 | Documentation | Reza Ahsan | Nov 30 | High | Nov 30 | Closed |
 | #139 | Fix Saved Advice Button After Navigation | Bug | Sam Taheri | Nov 30 | Medium | Nov 29 | Closed |
 | #143 | Fix Malformed AI Response Handling | Bug | Sam Taheri | Nov 30 | High | Nov 29 | Closed |
@@ -82,8 +82,5 @@ Reza prepared the documentation for both AI features, covering their purpose, in
 
 Sam performed the AI testing using his configured API access. Task 10 therefore includes both members’ contributions. The documentation was merged through PR #161.
 
-## Final Update
-
-Confirm completion and closure of #120, #121, #130 and #133 before changing their planned statuses to confirmed Closed.
 
 **Repository:** https://github.com/SamTaheri1/CareerConnect
