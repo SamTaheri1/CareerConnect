@@ -36,7 +36,7 @@ The added files complement existing coverage rather than reproducing the existin
 
 ### CI inclusion
 
-`.github/workflows/main.yml` runs `npm ci` and `npm test` on pushes and pull requests using Node.js 24. The test script discovers `tests/*.test.js`, including all four newly added files. No CI configuration change is necessary. A remote GitHub Actions run has not been verified as part of this local change.
+`.github/workflows/main.yml` runs `npm ci` and `npm test` on pushes and pull requests using Node.js 24. The test script discovers `tests/**/*.test.js` recursively.
 
 ### Remaining verification limits
 
@@ -68,7 +68,7 @@ Passed:
 
 ## Manual regression checklist
 
-Resume preview logic checks: `node --test tests/resume-preview.test.js`.
+Resume preview logic checks: `node --test tests/resumes/resume-preview.test.js`.
 For browser verification, upload a PDF and select **Preview** under My profile → My resumes.
 Verify the document displays in the page dialog, Close and Escape dismiss it, and preview still works after reload.
 Check a narrow viewport, a missing stored file, and DOC/DOCX uploads (these show guidance to upload a PDF copy).

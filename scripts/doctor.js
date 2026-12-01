@@ -1,8 +1,8 @@
 const fs = require("node:fs");
 const { X509Certificate } = require("node:crypto");
 const { loadConfig } = require("../config");
-const { Database } = require("../database");
-const { databaseError } = require("../database-error");
+const { Database } = require("../backend/database/database");
+const { databaseError } = require("../backend/database/database-error");
 
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 24) throw new Error("Node.js 24 or newer is required.");

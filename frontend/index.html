@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Find your next opportunity and keep your applications in one place with CareerConnect."
+    />
+    <title>Find jobs · CareerConnect</title>
+    <link
+      rel="icon"
+      href="assets/favicon.ico"
+    />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js" defer></script>
+    <script src="data.js" defer></script>
+    <script src="ui.js" defer></script>
+    <script src="jobs.js" defer></script>
+    <script src="notifications.js" defer></script>
+    <script src="ai-feedback.js" defer></script>
+    <script src="resumes.js" defer></script>
+    <script src="account.js" defer></script>
+    <script src="recruiter.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#jobs" aria-label="CareerConnect home"
+          ><img class="brand-logo" src="assets/careerconnect-icon.png" alt="" width="60" height="60"
+          />CareerConnect<span class="brand-period">.</span></a
+        >
+        <nav id="navigation" aria-label="Main navigation"></nav>
+        <div id="account-actions" class="account-actions"></div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer>
+      <a href="#jobs" class="footer-brand">CareerConnect.</a
+      ><span>A little closer to your next chapter.</span
+      ><span>Find your place.</span>
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div id="modal-content"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

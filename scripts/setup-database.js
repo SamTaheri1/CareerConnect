@@ -1,12 +1,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { Postgres } = require("../postgres");
+const { Postgres } = require("../backend/database/postgres");
 const { loadConfig } = require("../config");
 
 async function setup(sql) {
   await sql.transaction(async () => {
     await sql.query("SELECT pg_advisory_xact_lock(734193)");
-    await sql.exec(fs.readFileSync(path.join(__dirname, "../schema.sql"), "utf8"));
+    await sql.exec(fs.readFileSync(path.join(__dirname, "../backend/database/sql/schema.sql"), "utf8"));
   });
 }
 async function main() {
