@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { setupLocal } = require("../../scripts/setup-local");
-const { databaseError } = require("../../database-error");
+const { databaseError } = require("../../backend/database/database-error");
 
 test("fresh checkout setup creates .env without overwriting existing credentials", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "careerconnect-setup-"));

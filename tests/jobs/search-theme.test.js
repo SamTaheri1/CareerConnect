@@ -3,15 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { loadBrowserScript } = require("../helpers/browser-script");
 
-const source = fs.readFileSync(path.join(__dirname, '../../app.js'), 'utf8');
 function search(jobs, changes = {}) {
-  const context = { db: { jobs }, filters: { query: '', location: '', types: [], arrangements: [], levels: [], category: '', sort: 'newest', ...changes } };
-  vm.createContext(context);
-  const helpers = source.slice(source.indexOf('function today('), source.indexOf('function posted('));
-  const functions = source.slice(source.indexOf('function normalizeText('), source.indexOf('function updateResults('));
-  vm.runInContext(`${helpers}\n${functions}\nresult = filteredJobs().map(job => job.id)`, context);
-  return Array.from(context.result);
+  const context = vm.createContext({});
+  const filters = { query: '', location: '', types: [], arrangements: [], levels: [], category: '', sort: 'newest', ...changes };
+  const { filteredJobs } = loadBrowserScript(context, "features/jobs.js", "CareerConnectJobs");
+  return Array.from(filteredJobs(jobs, filters), job => job.id);
 }
 const job = { id: 'qa', title: 'Q & A Engineer', company: 'Example', description: 'Quality testing', tags: ['JavaScript'], location: 'Montréal, QC', status: 'Open', deadline: '2099-12-31', createdAt: '2026-11-01', type: 'Full-time', arrangement: 'Remote', level: 'Junior', category: 'Technology', max: 80000 };
 
@@ -31,7 +29,7 @@ test('job search excludes unavailable postings and sorts without mutating saved 
   assert.equal(JSON.stringify(jobs), before);
 });
 
-const themeSource = fs.readFileSync(path.join(__dirname, '../../theme.js'), 'utf8');
+const themeSource = fs.readFileSync(path.join(__dirname, '../../frontend/theme.js'), 'utf8');
 function theme(storage) {
   const context = { document: { documentElement: { dataset: {} } }, window: {}, localStorage: storage };
   vm.runInNewContext(themeSource, context);

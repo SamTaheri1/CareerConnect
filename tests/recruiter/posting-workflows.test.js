@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '../../app.js'), 'utf8');
+const { loadBrowserScript } = require("../helpers/browser-script");
+const source = fs.readFileSync(path.join(__dirname, '../../frontend/js/app.js'), 'utf8');
 const between = (a, b) => source.slice(source.indexOf(a), source.indexOf(b));
 const fixed = '2026-11-19T12:00:00.000Z';
 class FixedDate extends Date { constructor(...args) { super(...(args.length ? args : [fixed])); } }
@@ -16,14 +17,20 @@ function setup() {
     FormData: class { constructor(form) { return Object.entries(form.values); } },
     persist: async () => { events.saves++; }, render() {}, toast() {},
     navigate: route => events.routes.push(route), openModal: html => events.dialogs.push(html),
-    modal: { close() {} }, icon: () => '', selectField: () => '', date: x => x,
+    modal: { close() {} }, icon: () => '', date: x => x,
   });
+  scope.e = loadBrowserScript(scope, "ui.js", "CareerConnectUi").e;
+  Object.assign(scope, loadBrowserScript(scope, "features/jobs.js", "CareerConnectJobs"));
+  scope.validateResumeFile = loadBrowserScript(scope, "features/resumes.js", "CareerConnectResumes").validateResumeFile;
   vm.runInContext(between('const statuses', 'const main') +
-    between('function e(', 'const uid') +
-    between('function today()', 'function posted(') +
     between('function recruiterMessages(', 'function showSubmittedApplication') +
-    between('function reviewModal(', '// Resume bytes') +
-    between('async function validateResumeFile', 'document.addEventListener("submit"'), scope);
+    between('async function handleSubmit(', 'document.addEventListener("submit"'), scope);
+  const createRecruiter = loadBrowserScript(scope, "features/recruiter.js", "createCareerConnectRecruiter");
+  const statuses = vm.runInContext("statuses", scope);
+  const { reviewModal } = createRecruiter({
+    ...scope, statuses, getJobs: () => db.jobs, getApplications: () => db.applications,
+  });
+  scope.reviewModal = reviewModal;
   const start = source.indexOf('} else if (action === "toggle-job"');
   vm.runInContext('async function click(action,id) { if(false) {} ' + source.slice(start + 2, source.indexOf('\n  } catch', start)) + '}', scope);
   const values = { title: 'Developer', company: 'Company', location: 'Montreal', description: 'Build apps', responsibilities: 'Build\nReview', requirements: 'JavaScript', min: '50000', max: '80000', deadline: '2026-11-19', tags: 'JS, Web' };

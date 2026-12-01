@@ -205,7 +205,7 @@ function createApplicationPdf(report) {
       label(`Generated ${new Date().toISOString().slice(0, 10)} (UTC)`, left, doc.page.height - 32, 8, false, muted);
       const footer = `CareerConnect  |  ${page + 1} / ${pages.count}`;
       const footerWidth = doc.font("Helvetica").fontSize(8).widthOfString(footer);
-      doc.image(path.join(__dirname, "assets/careerconnect-icon.png"), left + width - footerWidth - 34, doc.page.height - 42, { width: 28, height: 28 });
+      doc.image(path.join(__dirname, "../frontend/assets/careerconnect-icon.png"), left + width - footerWidth - 34, doc.page.height - 42, { width: 28, height: 28 });
       label(footer, left, doc.page.height - 32, 8, false, muted,
         { width, align: "right", lineBreak: false });
       doc.page.margins.bottom = bottom;

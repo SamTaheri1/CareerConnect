@@ -1,16 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const vm = require("node:vm");
-const path = require("node:path");
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8").replace(/\r\n/g, "\n");
-
-function between(start, end) {
-  const first = source.indexOf(start);
-  const last = source.indexOf(end, first + start.length);
-  assert.ok(first >= 0 && last > first);
-  return source.slice(first, last);
-}
+const { loadBrowserScript } = require("../helpers/browser-script");
 
 function fixture(storage = new Map(), request = async () => ({ advice: "## Next steps\n- **Prepare** examples." })) {
   let account = { id: "one", role: "seeker" };
@@ -41,15 +32,13 @@ function fixture(storage = new Map(), request = async () => ({ advice: "## Next 
     },
     requestData: request,
   });
-  vm.runInContext(
-    between("function e(", "const uid") +
-    between("const aiRequests = new Map()", "function renderSavedResumeFeedback") +
-    between("function renderSavedResumeFeedback", "function renderSaved()") +
-    between("function readSavedAdvice", "function renderApplications") +
-    "const seenNotificationIds = new Map();\n" +
-    between("function notificationHistoryKey", "async function refreshNotificationBell") +
-    'async function click(action, id, button) {' +
-    between('  if (action === "open-saved-feedback"', '\n  try {\n    if (action === "application-notes")') + "}", scope);
+  const { e } = loadBrowserScript(scope, "ui.js", "CareerConnectUi");
+  const createAiFeedback = loadBrowserScript(scope, "features/ai-feedback.js", "createCareerConnectAiFeedback");
+  const feedback = createAiFeedback({ ...scope, e });
+  const notifications = loadBrowserScript(scope, "features/notifications.js", "createCareerConnectNotifications")(scope);
+  Object.assign(scope, feedback, notifications, {
+    click: (action, id, button) => feedback.aiActions.get(action)(id, button),
+  });
   return { scope, storage, elements, messages, dot, element, modal: () => modal, switchAccount: id => { account = { id, role: "seeker" }; } };
 }
 

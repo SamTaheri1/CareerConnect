@@ -1,7 +1,7 @@
 const { PGlite } = require("@electric-sql/pglite");
-const { Database } = require("../../database");
+const { Database } = require("../../backend/database/database");
 const { setup } = require("../../scripts/setup-database");
-const { seedJobs } = require("../../data");
+const { seedJobs } = require("../../frontend/data");
 const { createServer: realCreateServer } = require("../../server");
 const stores = new Map();
 

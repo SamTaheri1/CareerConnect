@@ -3,8 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { loadBrowserScript } = require("../helpers/browser-script");
 
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../../frontend/js/app.js"), "utf8");
 const dashboardSource = source.slice(0, source.indexOf("const main"));
 const context = {};
 vm.createContext(context);
@@ -117,14 +118,14 @@ function dashboardFixture() {
     assert.ok(from >= 0 && to > from);
     return source.slice(from, to);
   }
+  scope.e = loadBrowserScript(scope, "ui.js", "CareerConnectUi").e;
+  loadBrowserScript(scope, "features/resumes.js", "CareerConnectResumes").createResumeDialogs(scope).startDialogListeners();
   vm.runInContext(dashboardSource
-    + readBetween("function e(", "const uid")
-    + readBetween("function applicationStatusSections(", "async function renderNotifications")
+    + readBetween("function applicationStatusSections(", "startNotificationListeners();")
     + readBetween("function renderApplicationChart(", "function renderApplications")
     + readBetween("function renderApplications(", "async function openApplicationNotes")
-    + readBetween('modal.addEventListener("click"', 'modal.addEventListener("close"')
     + 'function clickStatus(id) { const action = "filter-application-status";'
-    + readBetween('  if (action === "filter-application-status")', '  if (action === "open-saved-advice")')
+    + readBetween('  if (action === "filter-application-status")', '  const aiAction = aiActions.get(action);')
     + '}', scope);
   return { scope, views, listeners, modal, closed: () => closed };
 }
@@ -184,12 +185,13 @@ test("submenu dots flag only unseen updates for applications in that group", () 
 
 test("opening a submenu removes its dot and remembers only that submenu's updates", () => {
   const storage = new Map();
-  const code = source.slice(source.indexOf("const seenNotificationIds"), source.indexOf('document.addEventListener("click", event =>'));
   function loadPage() {
     let onToggle;
     const scope = vm.createContext({
       user: () => ({ id: "seeker-1" }),
+      window: { addEventListener() {} }, setInterval() {},
       document: { addEventListener(type, handler, capture) {
+        if (type === "click") return;
         assert.equal(type, "toggle");
         assert.equal(capture, true); // details toggle events do not bubble.
         onToggle = handler;
@@ -199,7 +201,8 @@ test("opening a submenu removes its dot and remembers only that submenu's update
         setItem: (key, value) => storage.set(key, value),
       },
     });
-    vm.runInContext(code, scope);
+    Object.assign(scope, loadBrowserScript(scope, "features/notifications.js", "createCareerConnectNotifications")(scope));
+    scope.startNotificationListeners();
     return { scope, toggle: section => onToggle({ target: section }) };
   }
   const page = loadPage();

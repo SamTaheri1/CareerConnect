@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { Database } = require("../../database");
+const { Database } = require("../../backend/database/database");
 const { createTestDatabase } = require("../helpers/postgres-helper");
 const { importData } = require("../../scripts/import-sqlite");
 const { setup } = require("../../scripts/setup-database");

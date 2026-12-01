@@ -3,10 +3,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { loadBrowserScript } = require("../helpers/browser-script");
 
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../../frontend/js/app.js"), "utf8");
 const workflowSource = source.slice(
-  source.indexOf("async function validateResumeFile"),
+  source.indexOf("async function handleSubmit"),
   source.indexOf('document.addEventListener("submit"'),
 );
 
@@ -73,6 +74,8 @@ function setup() {
     navigate: (route) => navigations.push(route),
     modal: { close: () => { state.modalClosed += 1; } },
   });
+  const { validateResumeFile } = loadBrowserScript(context, "features/resumes.js", "CareerConnectResumes");
+  context.validateResumeFile = validateResumeFile;
   vm.runInContext(workflowSource, context);
   return { context, db, files, navigations, person, state, toasts };
 }

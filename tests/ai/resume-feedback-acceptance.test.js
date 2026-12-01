@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createTestDatabase } = require("../helpers/postgres-helper");
-const { createResumeFeedbackHandler } = require("../../ai/resume-feedback");
+const { createResumeFeedbackHandler } = require("../../backend/ai/resume-feedback");
 
 test("resume feedback acceptance: stored files, ownership and failures", async t => {
   const db = await createTestDatabase();

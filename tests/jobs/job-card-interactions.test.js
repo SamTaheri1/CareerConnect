@@ -1,16 +1,14 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const vm = require("node:vm");
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
+const { loadBrowserScript } = require("../helpers/browser-script");
 
 function fixture() {
   const opened = [];
   let selected = "";
   const scope = vm.createContext({ renderDetail: (...args) => opened.push(args), window: { getSelection: () => ({ toString: () => selected }) } });
-  const start = source.indexOf("function activateJobCard(");
-  vm.runInContext(source.slice(start, source.indexOf('document.addEventListener("click", activateJobCard)', start)), scope);
+  const { activateJobCard } = loadBrowserScript(scope, "features/jobs.js", "CareerConnectJobs");
+  scope.activateJobCard = event => activateJobCard(event, scope.renderDetail);
   function click({ control = false, href, ...properties } = {}) {
     const card = { dataset: { jobCard: "job" } };
     const target = { closest: selector => selector === "[data-job-card]" ? card : selector === "a" ? (href ? { getAttribute: () => href } : null) : control ? {} : null };

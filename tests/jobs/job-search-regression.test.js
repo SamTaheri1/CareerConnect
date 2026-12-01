@@ -1,10 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const vm = require("node:vm");
+const { loadBrowserScript } = require("../helpers/browser-script");
 
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
 const fixedNow = "2026-11-29T12:00:00.000Z";
 class FixedDate extends Date {
   constructor(...args) { super(...(args.length ? args : [fixedNow])); }
@@ -91,11 +89,9 @@ function setup() {
       createdAt: "2026-11-20T12:00:00.000Z",
     },
   ];
-  const scope = vm.createContext({ Date: FixedDate, db: { jobs }, filters });
-  const lifecycle = source.slice(source.indexOf("function today()"), source.indexOf("function posted("));
-  const filtering = source.slice(source.indexOf("function normalizeText("), source.indexOf("function updateResults("));
-  vm.runInContext(`${lifecycle}${filtering}; globalThis.runSearch = filteredJobs;`, scope);
-  return { filters, run: () => Array.from(scope.runSearch(), job => job.id) };
+  const scope = vm.createContext({ Date: FixedDate });
+  const { filteredJobs } = loadBrowserScript(scope, "features/jobs.js", "CareerConnectJobs");
+  return { filters, run: () => Array.from(filteredJobs(jobs, filters), job => job.id) };
 }
 
 test("final regression: job search is accent-insensitive and excludes closed or expired postings", () => {

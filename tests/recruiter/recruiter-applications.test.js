@@ -3,8 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { loadBrowserScript } = require("../helpers/browser-script");
 
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../../frontend/js/app.js"), "utf8");
 const helperSource = source.slice(0, source.indexOf("const main"));
 const context = {};
 vm.createContext(context);
@@ -59,8 +60,8 @@ test("only the owning recruiter can archive and restore a posting", async () => 
   const start = source.indexOf('} else if (action === "toggle-job"');
   assert.notEqual(start, -1);
   const postingAction = source.slice(start + 2, source.indexOf("\n  } catch", start));
-  const visibility = source.slice(source.indexOf("function today()"), source.indexOf("function posted("));
-  vm.runInContext(visibility + 'async function click(action, id) { if (false) {} ' + postingAction + '}', scope);
+  Object.assign(scope, loadBrowserScript(scope, "features/jobs.js", "CareerConnectJobs"));
+  vm.runInContext('async function click(action, id) { if (false) {} ' + postingAction + '}', scope);
 
   await scope.click("archive-job", job.id);
   assert.equal(job.status, "Open");

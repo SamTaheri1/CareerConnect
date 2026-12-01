@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { createApplicationAdviceHandler } = require("../../ai/application-advice");
+const { createApplicationAdviceHandler } = require("../../backend/ai/application-advice");
 const { createTestDatabase } = require("../helpers/postgres-helper");
 
 for (const status of ["Applied", "Interview", "Under Review", "Offered", "Rejected"]) {

@@ -3,8 +3,7 @@ const globals = require("globals");
 
 const backendFiles = [
   "*.js",
-  "ai/**/*.js",
-  "auth/**/*.js",
+  "backend/**/*.js",
   "scripts/**/*.js",
 ];
 
@@ -12,14 +11,13 @@ module.exports = [
   {
     ignores: [
       "node_modules/**",
-      "assets/**",
       "data/**",
     ],
   },
   {
     ...js.configs.recommended,
     files: backendFiles,
-    ignores: ["app.js", "data.js", "theme.js", "tests/**"],
+    ignores: ["tests/**"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "commonjs",
@@ -28,14 +26,17 @@ module.exports = [
   },
   {
     ...js.configs.recommended,
-    files: ["app.js", "data.js", "theme.js"],
+    files: ["frontend/**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "script",
-      globals: {
-        ...globals.browser,
-        module: "readonly",
-      },
+      globals: globals.browser,
+    },
+  },
+  {
+    files: ["frontend/data.js"],
+    languageOptions: {
+      globals: { module: "readonly" },
     },
   },
   {

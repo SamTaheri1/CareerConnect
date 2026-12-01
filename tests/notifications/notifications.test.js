@@ -16,7 +16,7 @@ test("notifications track new applications, status changes and deadlines with ow
     const application = { id: "application", jobId: job.id, userId: seeker.id, resumeId: "resume", name: seeker.name, email: seeker.email, note: "" };
     await db.save(seeker, { applications: [application] });
     const before = await db.sql.prepare("SELECT * FROM applications WHERE id = ?").get(application.id);
-    const { createApplicationAdviceHandler } = require("../../ai/application-advice");
+    const { createApplicationAdviceHandler } = require("../../backend/ai/application-advice");
     const handler = createApplicationAdviceHandler({
       config: { openAiApiKey: "test-key", aiRequestTimeoutMs: 1000 },
       store: { session: async () => seeker, applicationForAdvice: (...args) => db.applicationForAdvice(...args) },

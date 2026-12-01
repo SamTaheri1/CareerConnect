@@ -1,9 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const vm = require("node:vm");
+const { loadBrowserScript } = require("../helpers/browser-script");
 
-const source = fs.readFileSync(require("node:path").join(__dirname, "../../app.js"), "utf8");
 function setup({ name = "resume.pdf", file = new Blob(["%PDF-1.4"]), supported = true, read } = {}) {
   let body;
   let frame;
@@ -38,8 +37,9 @@ function setup({ name = "resume.pdf", file = new Blob(["%PDF-1.4"]), supported =
       createElement: (tag) => ({ tag, remove() { frame = null; } }),
     },
   });
-  vm.runInContext(source.slice(source.indexOf("let resumePreviewUrl"), source.indexOf("function applyModal")), context);
-  vm.runInContext(source.slice(source.indexOf("async function previewResume"), source.indexOf("async function downloadFile")), context);
+  const dialogs = loadBrowserScript(context, "features/resumes.js", "CareerConnectResumes").createResumeDialogs(context);
+  Object.assign(context, dialogs);
+  dialogs.startDialogListeners();
   return { context, modal, person, revoked, classes, get body() { return body; }, get markup() { return markup; }, get created() { return created; }, close() { modal.open = false; listeners.close(); } };
 }
 

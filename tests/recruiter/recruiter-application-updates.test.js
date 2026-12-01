@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { loadBrowserScript } = require("../helpers/browser-script");
 const { createTestDatabase } = require("../helpers/postgres-helper");
 
 test("AT-125: recruiter messages, status history and notification read state persist for the correct users", async t => {
@@ -86,9 +87,8 @@ test("AT-125: recruiter messages, status history and notification read state per
 });
 
 test("AT-125: a job seeker sees escaped recruiter messages and complete status history in application details", () => {
-  const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
-  const functionSource = source.slice(source.indexOf("function e("), source.indexOf("const uid"))
-    + source.slice(source.indexOf("function recruiterMessages("), source.indexOf("async function renderNotifications"));
+  const source = fs.readFileSync(path.join(__dirname, "../../frontend/js/app.js"), "utf8");
+  const functionSource = source.slice(source.indexOf("function recruiterMessages("), source.indexOf("startNotificationListeners();"));
   const candidate = { id: "candidate", role: "seeker" };
   const application = {
     id: "application",
@@ -116,6 +116,7 @@ test("AT-125: a job seeker sees escaped recruiter messages and complete status h
     modal: { classList: { add() {} } },
     applicationTitleUpdates: new Map(),
   });
+  scope.e = loadBrowserScript(scope, "ui.js", "CareerConnectUi").e;
   vm.runInContext(`${functionSource}; globalThis.showApplication = showSubmittedApplication;`, scope);
   scope.showApplication(application.id);
 

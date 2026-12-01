@@ -1,4 +1,4 @@
-const { responseText } = require("./resume-feedback");
+const { responseText } = require("./response-text");
 
 const statusGuidance = {
   Applied: "Suggest when to follow up and include a short draft the user can edit and send themselves. Do not assume how long ago they applied.",

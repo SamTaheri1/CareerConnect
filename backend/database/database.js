@@ -1,6 +1,6 @@
 const { Postgres } = require("./postgres");
 const { randomBytes, createHash } = require("node:crypto");
-const { validateEmail } = require("./auth/validation");
+const { validateEmail } = require("../auth/validation");
 
 const statuses = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
 const profileFields = ["location", "phone", "company", "headline", "website", "bio", "skills"];

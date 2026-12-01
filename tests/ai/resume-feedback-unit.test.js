@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { createResumeFeedbackHandler, responseText } = require('../../ai/resume-feedback');
+const { createResumeFeedbackHandler, responseText } = require('../../backend/ai/resume-feedback');
 function setup(overrides = {}) {
   const calls = [];
   const resume = { name: 'resume.pdf', content: Buffer.from('%PDF example') };

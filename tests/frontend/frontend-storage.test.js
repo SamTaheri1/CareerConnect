@@ -3,10 +3,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { loadBrowserScript } = require("../helpers/browser-script");
 
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
-const storageCode = source.slice(source.indexOf("let db ="), source.indexOf("function toast"));
-const fileCode = source.slice(source.indexOf("async function fileOperation"), source.indexOf("async function previewResume"));
+const source = fs.readFileSync(path.join(__dirname, "../../frontend/js/app.js"), "utf8");
+const storageCode = source.slice(source.indexOf("let db ="), source.indexOf("let filters ="));
 
 test("frontend saves only changed records and restores server state after a failed save", async () => {
   const requests = [];
@@ -42,8 +42,8 @@ test("frontend sends resume bytes and preserves the name of an application copy"
     requestData: async (endpoint, body) => { saved = { endpoint, body }; },
     user: () => ({ resumes: [] }),
   });
-  vm.runInContext(fileCode, context);
-  await context.fileOperation("put", "application-copy", new Blob(["%PDF-1.4 resume"]), "original.pdf");
+  const { fileOperation } = loadBrowserScript(context, "features/resumes.js", "CareerConnectResumes").createResumeFiles(context);
+  await fileOperation("put", "application-copy", new Blob(["%PDF-1.4 resume"]), "original.pdf");
   assert.equal(saved.endpoint, "/files");
   assert.equal(saved.body.name, "original.pdf");
   assert.equal(Buffer.from(saved.body.content, "base64").toString(), "%PDF-1.4 resume");

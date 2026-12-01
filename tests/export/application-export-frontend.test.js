@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const source = fs.readFileSync(path.join(__dirname, "../../app.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../../frontend/js/app.js"), "utf8");
 const start = source.indexOf('  if (action === "export-application-analytics")');
 const end = source.indexOf('  if (action === "filter-application-status")', start);
 

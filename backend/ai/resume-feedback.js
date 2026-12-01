@@ -1,3 +1,5 @@
+const { responseText } = require("./response-text");
+
 const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
 
 function inputText(value, label, maximum) {
@@ -8,16 +10,6 @@ function inputText(value, label, maximum) {
   if (!text) throw { status: 400, message: `Please enter your ${label.toLowerCase()}.` };
   if (text.length > maximum) throw { status: 400, message: `${label} must be ${maximum.toLocaleString("en-CA")} characters or fewer.` };
   return text;
-}
-
-function responseText(payload) {
-  if (typeof payload?.output_text === "string" && payload.output_text.trim()) return payload.output_text.trim();
-  return (Array.isArray(payload?.output) ? payload.output : [])
-    .flatMap((item) => Array.isArray(item?.content) ? item.content : [])
-    .filter((part) => part?.type === "output_text" && typeof part.text === "string")
-    .map((part) => part.text.trim())
-    .filter(Boolean)
-    .join("\n\n");
 }
 
 function createResumeFeedbackHandler({ config, limiter, store, fetch: request = globalThis.fetch }) {

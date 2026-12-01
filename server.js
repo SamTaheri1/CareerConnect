@@ -2,14 +2,14 @@ const http = require("node:http");
 const path = require("node:path");
 const { readFile } = require("node:fs/promises");
 const { loadConfig } = require("./config");
-const { databaseError } = require("./database-error");
-const { Database } = require("./database");
-const { createLoginHandler } = require("./auth/login");
-const { createRegisterHandler } = require("./auth/register");
-const { createResumeFeedbackHandler } = require("./ai/resume-feedback");
-const { AuthRateLimiter } = require("./rate-limiter");
-const { createApplicationAdviceHandler } = require("./ai/application-advice");
-const { exportApplicationAnalytics } = require("./application-export");
+const { databaseError } = require("./backend/database/database-error");
+const { Database } = require("./backend/database/database");
+const { createLoginHandler } = require("./backend/auth/login");
+const { createRegisterHandler } = require("./backend/auth/register");
+const { createResumeFeedbackHandler } = require("./backend/ai/resume-feedback");
+const { AuthRateLimiter } = require("./backend/rate-limiter");
+const { createApplicationAdviceHandler } = require("./backend/ai/application-advice");
+const { exportApplicationAnalytics } = require("./backend/application-export");
 
 function json(response, status, body) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
@@ -59,12 +59,19 @@ const api = {
     }),
 };
 
-  const files = { "/": ["index.html", "text/html"], "/index.html": ["index.html", "text/html"], "/styles.css": ["styles.css", "text/css"], "/data.js": ["data.js", "text/javascript"], "/app.js": ["app.js", "text/javascript"] };
+  const files = { "/": ["index.html", "text/html"], "/index.html": ["index.html", "text/html"], "/styles.css": ["styles.css", "text/css"], "/data.js": ["data.js", "text/javascript"], "/app.js": ["js/app.js", "text/javascript"] };
 
   files["/assets/careerconnect-icon.png"] = ["assets/careerconnect-icon.png", "image/png"];
   files["/assets/favicon.ico"] = ["assets/favicon.ico", "image/x-icon"];
   files["/favicon.ico"] = ["assets/favicon.ico", "image/x-icon"];
   files["/theme.js"] = ["theme.js", "text/javascript"];
+  files["/ui.js"] = ["js/ui.js", "text/javascript"];
+  files["/jobs.js"] = ["js/features/jobs.js", "text/javascript"];
+  files["/notifications.js"] = ["js/features/notifications.js", "text/javascript"];
+  files["/ai-feedback.js"] = ["js/features/ai-feedback.js", "text/javascript"];
+  files["/resumes.js"] = ["js/features/resumes.js", "text/javascript"];
+  files["/account.js"] = ["js/features/account.js", "text/javascript"];
+  files["/recruiter.js"] = ["js/features/recruiter.js", "text/javascript"];
 
   const server = http.createServer(async (request, response) => {
     try {
@@ -187,7 +194,7 @@ const api = {
         response.setHeader("Allow", "GET, HEAD");
         return json(response, 405, { message: "Use GET for website files." });
       }
-      const content = await readFile(path.join(__dirname, file[0]));
+      const content = await readFile(path.join(__dirname, "frontend", file[0]));
       response.writeHead(200, { "Content-Type": `${file[1]}; charset=utf-8`, "X-Content-Type-Options": "nosniff" });
       response.end(request.method === "HEAD" ? undefined : content);
     } catch (error) {
