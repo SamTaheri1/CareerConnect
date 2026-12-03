@@ -1,6 +1,9 @@
 # Shared Supabase PostgreSQL storage
 
 The website uses Supabase PostgreSQL through the Node server and the `pg` driver.
+The store and PostgreSQL adapter live in `backend/database/`. The setup script
+reads `backend/database/sql/schema.sql`. That directory also contains the
+standalone notification migration.
 There is no local database fallback. Cloning GitHub downloads code, not records;
 each checkout connects to the same Supabase project to see the same saved data.
 

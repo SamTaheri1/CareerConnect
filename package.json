@@ -21,7 +21,7 @@
     "doctor": "node scripts/doctor.js",
     "lint": "eslint . --max-warnings=0",
     "start": "node server.js",
-    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
     "db:setup": "node scripts/setup-database.js",
     "db:check": "node scripts/check-database.js",
     "db:import": "node scripts/import-sqlite.js"

@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
-const { Postgres } = require("../postgres");
+const { Postgres } = require("../backend/database/postgres");
 const { loadConfig } = require("../config");
 const tables = ["users", "profiles", "jobs", "resumes", "applications", "application_notes", "saved_jobs"];
 

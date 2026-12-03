@@ -1,6 +1,6 @@
-const { Database } = require("../database");
+const { Database } = require("../backend/database/database");
 const { loadConfig } = require("../config");
-const { databaseError } = require("../database-error");
+const { databaseError } = require("../backend/database/database-error");
 async function main() {
   const db = new Database(loadConfig());
   try {

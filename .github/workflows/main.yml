@@ -64,7 +64,7 @@ jobs:
       - name: Run ESLint static analysis
         run: npm run lint
 
-      # npm test discovers every tests/*.test.js file, including new regression tests.
+      # npm test discovers .test.js files recursively under tests/.
       # Node exits with a nonzero status if any test fails, which fails this CI job.
       # Database tests use isolated PGlite data; AI tests use simulated responses.
       - name: Verify unit and integration tests

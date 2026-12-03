@@ -123,6 +123,13 @@ Then enter:
 - See [Application Next Step Advice](docs/ai/application-advice.md) for its inputs, model setup, privacy, validation and limitations.
 - See [AI Resume Feedback](docs/ai/resume-feedback.md) for file handling, model setup, privacy, validation and limitations.
 
+## Repository layout
+
+- `frontend/` contains the HTML, stylesheet, theme and static assets. In `frontend/js/`, `app.js` handles browser startup, routing, shared state and delegated forms. `ui.js` provides shared rendering helpers, and `features/` contains the account, jobs, recruiter, resume, notification and AI feedback modules.
+- `backend/` contains authentication, AI handlers and their shared response parser, PDF export, rate limiting, and the PostgreSQL store and SQL files.
+- Root-level `server.js` starts the HTTP server and maps public URLs to the frontend files. Root-level `config.js` loads the server settings. The new frontend modules are deferred classic scripts listed in load order in `frontend/index.html`.
+- `scripts/` contains developer setup and database commands. `tests/` groups tests by feature and keeps the shared PGlite, PDF and browser-script helpers under `tests/helpers/`. `npm test` discovers nested test files.
+
 ## Proposed Features
 We plan to include:  
 
