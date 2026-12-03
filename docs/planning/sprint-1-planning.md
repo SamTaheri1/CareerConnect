@@ -78,7 +78,7 @@ We will divide the work based on what each person is more comfortable with and h
 
 ## Appendix A — Sprint 1 work-plan table
 
-The repository identifies issues #2–#16 and their story titles in `docs/requirements.md`. It does not record issue assignees, target dates, individual issue priorities, or live GitHub status. Those fields are intentionally marked **Not recorded** rather than guessed; the team must complete them in GitHub and keep this appendix in sync.
+The repository identifies issues #2–#16 and their story titles in `docs/common/requirements.md`. It does not record issue assignees, target dates, individual issue priorities, or live GitHub status. Those fields are intentionally marked **Not recorded** rather than guessed; the team must complete them in GitHub and keep this appendix in sync.
 
 | Issue # | Issue title / user story | Type | Responsible member | Target completion date | Priority | Current status |
 | --- | --- | --- | --- | --- | --- | --- |

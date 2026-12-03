@@ -47,7 +47,7 @@ POST `{API_BASE_PATH}/login` accepts email and password. Success returns 200 wit
 
 ## Account storage
 
-Accounts are stored in the private `careerconnect` schema in Supabase PostgreSQL. Run `npm run db:setup` once; the server does not create a local database. See `docs/database.md` for the explicit one-time legacy import. Password hashing and validation are unchanged. Registration and login set an HttpOnly session cookie; session records are stored in Supabase PostgreSQL and expire after seven days. Logout removes the session.
+Accounts are stored in the private `careerconnect` schema in Supabase PostgreSQL. Run `npm run db:setup` once; the server does not create a local database. See `docs/backend/database.md` for the explicit one-time legacy import. Password hashing and validation are unchanged. Registration and login set an HttpOnly session cookie; session records are stored in Supabase PostgreSQL and expire after seven days. Logout removes the session.
 
 Profiles, resumes, jobs, applications, saved jobs, and preparation checklists now use the server API. The server enforces account ownership and recruiter/job-seeker permissions. See [database setup and relationships](database.md) for configuration, endpoints, and migration details.
 

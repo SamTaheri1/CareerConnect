@@ -26,7 +26,7 @@ Additional PDF features included: saved jobs, application history, and in-page d
 
 ## Scope decisions
 
-- The interface is written with HTML, CSS, and JavaScript without a frontend framework. A small Node.js server now provides registration and login endpoints and Supabase PostgreSQL storage; see `docs/registration-backend.md`.
+- The interface is written with HTML, CSS, and JavaScript without a frontend framework. A small Node.js server now provides registration and login endpoints and Supabase PostgreSQL storage; see `docs/backend/registration-backend.md`.
 - Registration and login have server-side input validation, password hashing, and login throttling. Profiles, resumes, jobs, and applications persist in Supabase PostgreSQL, with server-side session and ownership checks.
 - Salary is annual CAD for every sample and recruiter-created listing, including internships and part-time positions. The form and listing explicitly use annual units.
 - The two roles are selected during registration and cannot be switched on the profile form.

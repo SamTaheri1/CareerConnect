@@ -64,6 +64,6 @@ After these corrections, the complete repository reports 0 ESLint findings. The 
 ## Remaining manual and live-service limits
 
 - Live AI quality cannot be claimed from simulated-provider tests. Before the demonstration, use fictional data with a working team API key and compare every generated claim with its source. Test relevant, sparse, unreadable, and prompt-injection-style inputs.
-- Real-browser responsive layout, keyboard-only navigation, native form behavior, and a shared-Supabase end-to-end pass should be demonstrated manually using the checklist in `docs/testing.md`.
+- Real-browser responsive layout, keyboard-only navigation, native form behavior, and a shared-Supabase end-to-end pass should be demonstrated manually using the checklist in `docs/testing/testing.md`.
 - PDF tests passed, although the local npm environment printed an optional native-canvas warning from `pdfjs-dist`; the tests' text and page assertions completed successfully.
 - Pull-request approval and merging must be performed by a teammate other than the author after remote CI passes.

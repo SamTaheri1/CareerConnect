@@ -9,7 +9,7 @@ each checkout connects to the same Supabase project to see the same saved data.
 ### Teammates joining the existing shared database
 
 For the short, cross-platform walkthrough and Codex instructions, see
-[TEAM_SETUP.md](../TEAM_SETUP.md). `npm run setup` creates a missing `.env` safely;
+[TEAM_SETUP.md](../../TEAM_SETUP.md). `npm run setup` creates a missing `.env` safely;
 `npm run doctor` verifies configuration and remote connectivity without writes.
 
 Install Node.js 24 or newer, pull the latest code and public `prod-ca-2021.crt`

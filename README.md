@@ -4,7 +4,7 @@
 Run `npm ci`, then `npm run setup`, fill in your private `.env`, and run
 `npm run doctor` before `npm start`. GitHub does not distribute credentials.
 
-Shared Supabase PostgreSQL storage: users, profiles, resume files, jobs, applications, saved jobs, notes, and preparation checklists persist in the same remote database across checkouts. See [database setup](docs/database.md).
+Shared Supabase PostgreSQL storage: users, profiles, resume files, jobs, applications, saved jobs, notes, and preparation checklists persist in the same remote database across checkouts. See [database setup](docs/backend/database.md).
 
 ## Project description 
 CareerConnect is a website made to help people stay organized while looking for a job. Instead of having job applications, resumes, and updates all over the place, users can keep everything together on one website. They will be able to make a profile, upload their resume, look for jobs, apply, and see what is happening with each application. Recruiters can also post jobs and look through the applications they receive. The main idea is to make job searching easier to keep track of and less messy.
@@ -80,7 +80,7 @@ On Windows Command Prompt, enter:
 
 `copy .env.example .env`
 
-Do not overwrite an existing `.env`. Set `DATABASE_URL` to your Supabase **Connect > Session pooler** PostgreSQL URI, including the database password. Keep it private. The public publishable key is not a database connection string. See [database setup](docs/database.md) for verified TLS certificate configuration.
+Do not overwrite an existing `.env`. Set `DATABASE_URL` to your Supabase **Connect > Session pooler** PostgreSQL URI, including the database password. Keep it private. The public publishable key is not a database connection string. See [database setup](docs/backend/database.md) for verified TLS certificate configuration.
 
 On the first setup only, run `npm run db:setup`. To transfer the existing local data into an empty target, stop the old server and run `npm run db:import -- data/careerconnect.sqlite`. Then run `npm run db:check`. Other checkouts use the same remote database without importing again.
 
@@ -112,14 +112,16 @@ Then enter:
 
 ### Additional Information
 
+- Browse the [documentation index](docs/README.md) for guides organized by topic.
+
 - Data lives in Supabase, not GitHub or a local database file.
 - Each developer needs a private `.env` pointing to the same Supabase project.
 - Tests use an isolated PostgreSQL engine and do not modify shared Supabase records.
 - GitHub Actions runs JavaScript syntax checks, ESLint, and the full automated suite on every push and pull request.
-- For further details, see [Database Setup](docs/database.md) and [Registration Backend](docs/registration-backend.md).
-- See the [Sprint 4 Quality and Regression Report](docs/sprint-4-quality-and-regression-report.md) for test traceability, static-analysis findings, fixes, and remaining manual checks.
-- See [Application Next Step Advice](docs/application-advice.md) for its inputs, model setup, privacy, validation and limitations.
-- See [AI Resume Feedback](docs/resume-feedback.md) for file handling, model setup, privacy, validation and limitations.
+- For further details, see [Database Setup](docs/backend/database.md) and [Registration Backend](docs/backend/registration-backend.md).
+- See the [Sprint 4 Quality and Regression Report](docs/testing/sprint-4-quality-and-regression-report.md) for test traceability, static-analysis findings, fixes, and remaining manual checks.
+- See [Application Next Step Advice](docs/ai/application-advice.md) for its inputs, model setup, privacy, validation and limitations.
+- See [AI Resume Feedback](docs/ai/resume-feedback.md) for file handling, model setup, privacy, validation and limitations.
 
 ## Proposed Features
 We plan to include:  

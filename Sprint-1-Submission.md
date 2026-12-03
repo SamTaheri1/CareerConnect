@@ -21,7 +21,7 @@
 
 # CareerConnect
 
-Registration backend update: copy `.env.example` to `.env`, review the values, then run `node server.js`. No packages or database server are required. Test with `node --test tests/registration.test.js`. Accounts are stored in the JSON file selected by `USER_DATA_FILE`, so they remain available after a server restart. See [registration setup and task status](docs/registration-backend.md).
+Registration backend update: copy `.env.example` to `.env`, review the values, then run `node server.js`. No packages or database server are required. Test with `node --test tests/registration.test.js`. Accounts are stored in the JSON file selected by `USER_DATA_FILE`, so they remain available after a server restart. See [registration setup and task status](docs/backend/registration-backend.md).
 
 ## Project description
 
