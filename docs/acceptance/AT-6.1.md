@@ -1,4 +1,4 @@
-# AT-128.1 — Verify Input Validation and Rejected Submissions
+# AT-6.1 — Verify Input Validation and Rejected Submissions
 
 ## Related Tasks
 
