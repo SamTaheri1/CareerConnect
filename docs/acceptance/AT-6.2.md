@@ -1,4 +1,4 @@
-# AT-128.2 — Verify Permissions and Private Data Protection
+# AT-6.2 — Verify Permissions and Private Data Protection
 
 ## Related Tasks
 
