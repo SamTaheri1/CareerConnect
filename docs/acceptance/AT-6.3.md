@@ -1,4 +1,4 @@
-# AT-128.3 — Verify Persistence and Recovery After a Rejected Upload
+# AT-6.3 — Verify Persistence and Recovery After a Rejected Upload
 
 ## Related Tasks
 
@@ -24,7 +24,7 @@ Verify through the website that private application notes persist after refreshi
 2. Navigate to My applications.
 3. Verify that the application total is 1.
 4. Open My private notes for PRIVATE OTHER role 1.
-5. Enter: AT-128.3 persistence check - saved before refresh and login.
+5. Enter: AT-6.3 persistence check - saved before refresh and login.
 6. Select Add note.
 7. Verify that the saved note appears.
 
